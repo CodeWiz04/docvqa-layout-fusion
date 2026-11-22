@@ -1,0 +1,504 @@
+%% LG-OVF conference paper -- IEEEtran conference format
+%% Template: IEEEtran [conference], biblatex (numeric, unsorted) with ref.bib, booktabs tables, figures in fig/.
+%% All results are taken from the executed Kaggle notebook (run kaggle_full_hybrid_hf, configuration fcddb75e2b).
+
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage[style=numeric, sorting=none]{biblatex}
+\addbibresource{ref.bib}
+\graphicspath{ {fig/} }
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{url}
+
+\hyphenation{op-tical net-works Info-graphic-VQA Doc-VQA Chart-QA}
+
+\IEEEoverridecommandlockouts
+% Copyright line: insert the line supplied by the conference after acceptance, e.g.
+%\IEEEpubid{\makebox[\columnwidth]{979-8-XXXX-XXXX-X/26/\$31.00~\copyright~2026 IEEE \hfill}
+%\hspace{\columnsep}\makebox[\columnwidth]{}}
+
+\newcommand{\tsp}{\,}
+
+\begin{document}
+
+\title{Does Layout Guidance Help? A Controlled Study of\\ OCR--Vision Fusion for Document Visual Question Answering}
+
+\author{
+\IEEEauthorblockN{\large Shafan Ali}
+\IEEEauthorblockA{\normalsize Department of Computer Science\\
+FAST-NUCES, Lahore, Pakistan\\
+l230586@lhr.nu.edu.pk}
+\and
+\IEEEauthorblockN{\large Abdul Hadi}
+\IEEEauthorblockA{\normalsize Department of Computer Science\\
+FAST-NUCES, Lahore, Pakistan\\
+l230833@lhr.nu.edu.pk}
+\and
+\IEEEauthorblockN{\large Zain-ul-Abidin}
+\IEEEauthorblockA{\normalsize Department of Computer Science\\
+FAST-NUCES, Lahore, Pakistan\\
+l230858@lhr.nu.edu.pk}
+}
+
+\maketitle
+
+\begin{abstract}
+Document visual question answering (VQA) systems combine OCR text, the page image and the layout of the words, but \emph{how} these signals are fused is rarely separated from \emph{what} is fused. We build one OCR-aware backbone (BERT-Base text encoder, frozen ViT-B/16 image encoder, extractive-span plus generative answer head) with a swappable fusion module and compare six variants under an identical single-GPU budget: image-only, OCR-only, image+OCR and image+OCR+layout by concatenation, and a layout-guided cross-attention fusion (LG-OVF) with and without layout in the attention query. The DocVQA models are trained on 37,463 SP-DocVQA questions and tested on the 5,349 official validation questions, with three seeds and paired bootstrap tests. Cross-attention fusion beats concatenation with identical inputs (+1.20 ANLS, 95\% CI [0.71, 1.69], Holm-corrected $p=0.002$, better on 3 of 3 seeds), and when trained on ChartQA it beats both concatenation and OCR-only by about 4.9 relaxed-accuracy points ($p<0.001$). It does not, however, outperform the OCR-only model on DocVQA ($-0.22$ ANLS, not significant), and adding layout to the attention query does not help: the variant without layout is the best DocVQA model (53.5 vs.\ 53.0 ANLS). The gain over concatenation appears in every text-density quartile without a monotonic trend, and every OCR-based variant loses about 16 ANLS points when the OCR is replaced by Tesseract. The form of fusion therefore matters, visual evidence pays off when answers depend on graphics rather than text, and explicit layout conditioning is not the source of the benefit at this scale.
+\end{abstract}
+
+\begin{IEEEkeywords}
+document visual question answering; multimodal fusion; cross-attention; layout; OCR; controlled ablation
+\end{IEEEkeywords}
+
+\IEEEpeerreviewmaketitle
+
+%=====================================================================
+\section{Introduction}
+
+\subsection{Motivation}
+Visually rich documents---invoices, forms, receipts, reports, infographics and charts---are the medium through which organisations record and exchange information, and extracting answers from them is still a labour-intensive step in many workflows. Any system that answers questions about a document image must reason over three coupled signals: the visual appearance of the page, the text recovered by optical character recognition (OCR), and the two-dimensional layout that relates them. Errors in combining these signals have concrete consequences: a receipt reader that cannot tell a TOTAL field from a SUBTOTAL field on the basis of position and appearance produces systematic financial mistakes.
+
+\subsection{Background}
+Early document understanding passed OCR text to a language model and discarded position and appearance \cite{layoutlm}. Layout-aware transformers---LayoutLM \cite{layoutlm}, LayoutLMv2 \cite{layoutlmv2}, LayoutLMv3 \cite{layoutlmv3}, DocFormer \cite{docformer}, BROS \cite{bros}, LiLT \cite{lilt} and TILT \cite{tilt}---add 2D position embeddings and, mostly, visual features to a text encoder. A second line removes OCR altogether: Donut \cite{donut}, Pix2Struct \cite{pix2struct} and UDOP \cite{udop}; instruction-tuned multimodal language models such as mPLUG-DocOwl \cite{docowl,docowl15,docowl2} followed, and Marten \cite{marten} adds an explicit vision--text alignment objective during training. DocVQA \cite{docvqa}, InfographicVQA \cite{infovqa}, ChartQA \cite{chartqa}, MP-DocVQA \cite{mpdocvqa} and DUDE \cite{dude} span text-dense pages, infographics, charts and multi-page, multi-domain documents.
+
+\subsection{Problem Statement and Research Gap}
+Most layout-aware models concatenate or sum the modalities before a self-attention stack \cite{layoutlm,layoutlmv2,tilt}, OCR-free models must learn to read from pixels \cite{donut,pix2struct}, and Marten's alignment signal is discarded at inference \cite{marten}. Published comparisons therefore change the pre-training data, the encoders, the resolution and the fusion at the same time, so the effect of the fusion mechanism itself is unknown. Two questions follow. Does an explicit cross-attention from OCR tokens to image patches, retained at inference, beat concatenation when the inputs are identical? And does conditioning that attention on each token's layout---so that a token ``looks'' near its own position---add anything? We are not aware of a controlled study that answers both under one budget, across document types of increasing visual dependence.
+
+\subsection{Aims, Objectives and Research Questions}
+The aim is to determine when explicit fusion of vision, OCR and layout improves document VQA. Objectives: (O1) review recent fusion methods; (O2) select DocVQA as the primary benchmark and InfographicVQA, ChartQA and DUDE as complementary sets; (O3) design a layout-guided cross-attention fusion (LG-OVF); (O4) train a controlled set of fusion variants on one backbone under an identical budget; (O5) evaluate them with ANLS and task-appropriate metrics as a function of document complexity; (O6) identify the remaining failure modes.
+\begin{itemize}
+\item \textbf{RQ1:} Does inference-time cross-attention fusion outperform vision-only, OCR-only and concatenation baselines?
+\item \textbf{RQ2:} Does the fusion advantage grow with the structural and visual complexity of the document?
+\item \textbf{RQ3:} Does the advantage persist under OCR and domain shift?
+\end{itemize}
+
+\subsection{Contributions}
+\begin{itemize}
+\item A shared backbone with a swappable fusion module and six variants that differ only in their inputs and fusion, including an ablation that removes layout from the attention query.
+\item A fully reproducible single-GPU protocol (all 37,463 training and 5,349 test questions, three seeds, paired bootstrap tests with Holm correction), whose notebook regenerates every number in this paper.
+\item Evidence that cross-attention beats concatenation with identical inputs on DocVQA and, by a large margin, on charts, but that layout conditioning of the query and visual features add nothing over OCR on text-dense pages.
+\end{itemize}
+
+%=====================================================================
+\section{Related Work}
+Eighteen studies (2020--2025) were reviewed in three method families (Table~\ref{tab:lit}).
+
+\begin{table*}[!t]
+\centering
+\caption{Summary of the reviewed literature on OCR-aware visual document reasoning.}
+\label{tab:lit}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright}p{2.15cm} c >{\raggedright}p{4.0cm} >{\raggedright}p{2.6cm} >{\raggedright}p{3.0cm} >{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+\textbf{Study} & \textbf{Year} & \textbf{Method} & \textbf{Datasets} & \textbf{Reported score} & \textbf{Key limitation} \\
+\midrule
+\multicolumn{6}{l}{\textit{Group 1: OCR-dependent, layout-aware pre-trained transformers}} \\
+LayoutLM \cite{layoutlm} & 2020 & BERT + 2D position emb.\ + CNN image features & FUNSD, SROIE, RVL-CDIP, DocVQA & DocVQA ANLS 0.698 / 0.726 & Image features bolted on post hoc; not end-to-end \\
+LayoutLMv2 \cite{layoutlmv2} & 2021 & Two-stream transformer, spatial-aware self-attention, alignment pre-training & FUNSD, CORD, SROIE, DocVQA & DocVQA ANLS 0.781 / 0.835 & Heavy visual backbone; depends on external OCR \\
+LayoutLMv3 \cite{layoutlmv3} & 2022 & Unified text + image-patch masking, word-patch alignment & FUNSD, CORD, RVL-CDIP, DocVQA & DocVQA ANLS 0.788--0.834 & Fixed low-resolution patches limit fine text \\
+DocFormer \cite{docformer} & 2021 & Multimodal self-attention with shared spatial embeddings & FUNSD, CORD, RVL-CDIP & FUNSD F1 0.833; CORD 0.963 & Discrete, non-adaptive modality fusion \\
+BROS \cite{bros} & 2022 & Text + layout only, relative spatial encoding & FUNSD, SROIE, CORD & FUNSD F1 0.831 & No visual modality \\
+TILT \cite{tilt} & 2021 & Encoder-decoder, layout as attention bias & DocVQA, CORD, SROIE & SOTA DocVQA at publication & Layout only as a bias, not a learnable fusion \\
+\midrule
+\multicolumn{6}{l}{\textit{Group 2: OCR-free and unified end-to-end models}} \\
+Donut \cite{donut} & 2022 & OCR-free image encoder $\rightarrow$ text decoder & CORD, RVL-CDIP, DocVQA & Trails Pix2Struct by $\sim$9 ANLS & Error-prone on dense text \\
+Pix2Struct \cite{pix2struct} & 2023 & Screenshot-to-HTML pre-training, variable-resolution ViT & DocVQA, InfoVQA, ChartQA & ChartQA RA 45.5$\rightarrow$58.6 & No explicit OCR/layout fusion \\
+UDOP \cite{udop} & 2023 & Unified generative vision-text-layout transformer & FUNSD, CORD, DocVQA & \#1 on DUE benchmark (contemp.) & Large; fusion not analysed \\
+DocOwl \cite{docowl} & 2023 & Instruction-tuned MLLM, OCR-free & DocVQA, InfoVQA, ChartQA & ANLS 0.622 / 0.382; 57.4\% & Misses fine OCR detail \\
+DocOwl 1.5 \cite{docowl15} & 2024 & Higher-resolution structure learning & DocVQA, InfoVQA, ChartQA & ANLS 0.816 / 0.504; 70.5\% & Trails specialists on small fonts \\
+DocOwl2 \cite{docowl2} & 2024 & 324 compressed tokens per page & Multi-page doc.\ QA & SOTA OCR-free multi-page & Compression loses fine text \\
+\midrule
+\multicolumn{6}{l}{\textit{Group 3: benchmarks, distribution shift and explicit-alignment work}} \\
+DocVQA \cite{docvqa} & 2021 & Dataset + BERT/LayoutLM baselines & DocVQA (50k Q) & BERT 0.635; human 94.4\% & Single-page, industry bias \\
+InfographicVQA \cite{infovqa} & 2022 & Infographic multi-hop QA & InfoVQA (30k Q) & T5+2D baseline 0.461 & Large gap vs.\ DocVQA \\
+ChartQA \cite{chartqa} & 2022 & Chart QA with data-table baselines & ChartQA (32.7k Q) & VisionTaPas RA 45.5\% & Logical questions unsolved \\
+MP-DocVQA \cite{mpdocvqa} & 2023 & Hierarchical Hi-VT5 & MP-DocVQA & Below single-page SOTA & Multi-page aggregation hard \\
+DUDE \cite{dude} & 2023 & Multi-domain, multi-page benchmark & DUDE (40k Q) & Large drop vs.\ DocVQA & Shift confounds fusion effects \\
+Marten \cite{marten} & 2025 & MLLM + VQAMask alignment objective & DocVQA, InfoVQA, KIE & +0.4\% DocVQA; +6--10\% KIE & Alignment discarded at inference \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{OCR-Dependent Layout-Aware Transformers}
+The LayoutLM lineage \cite{layoutlm,layoutlmv2,layoutlmv3}, DocFormer \cite{docformer}, BROS \cite{bros} and TILT \cite{tilt} embed OCR words with their boxes and, except BROS, visual features. Moving from text-and-layout modelling (DocVQA ANLS 0.70--0.73) to two-stream alignment (up to 0.83) produced consistent gains, and TILT's layout-as-attention-bias gave its largest gains on forms and tables. Fusion in all of them is early concatenation, an additive embedding or a uniform bias.
+
+\subsection{OCR-Free and Unified Models}
+Donut \cite{donut} and Pix2Struct \cite{pix2struct} read text from pixels; UDOP \cite{udop} unifies vision, text and layout generatively; the DocOwl family \cite{docowl,docowl15,docowl2} moves from 0.622 to 0.816 DocVQA ANLS through higher resolution and then compresses each page to 324 tokens. OCR-free models rival OCR-based ones on text-sparse pages but lag or cost more on text-dense ones.
+
+\subsection{Cross-Modal Attention}
+Cross-attention between language tokens and image regions is standard in general vision--language models such as LXMERT \cite{lxmert}, and SelfDoc \cite{selfdoc} applies a cross-modality encoder to document blocks. These works change pre-training, data and architecture together, so they do not isolate the fusion. Our fusion block is deliberately simple; the contribution is the controlled comparison, not a new attention mechanism.
+
+\subsection{Benchmarks, Shift and Explicit Alignment}
+DocVQA, InfographicVQA and ChartQA define a difficulty gradient (about 0.85 ANLS on DocVQA versus 0.46 on InfographicVQA and below 50\% relaxed accuracy on ChartQA for contemporary baselines); MP-DocVQA and DUDE add multi-page aggregation and domain shift. Marten \cite{marten} reports marginal gains on DocVQA but 6--10\% on dense key-information extraction from an alignment objective discarded at inference---evidence that explicit fusion may matter more as documents become denser, which motivates RQ2.
+
+%=====================================================================
+\section{Methodology}
+
+\subsection{Shared Backbone and Answer Head}
+All variants share the encoders and the answer head; only the fusion module changes (Fig.~\ref{fig:arch}). A BERT-Base text encoder \cite{bert} reads \texttt{[CLS] question [SEP] OCR [SEP]} (at most 512 WordPiece tokens) and is fine-tuned. A ViT-B/16 image encoder \cite{vit} (ImageNet-21k) is \emph{frozen}: its 576 patch features of every page are computed once and reused by all variants, epochs and seeds, which keeps the full experiment within one free GPU budget. Layout is a learned embedding of each token's box on a 0--1000 grid (four tables for $x_{\min},y_{\min},x_{\max},y_{\max}$), as in LayoutLM \cite{layoutlm}. Because 82--84\% of DocVQA answers are exact OCR spans (Table~\ref{tab:stats}), the answer head is \emph{hybrid}: a start/end classifier over the memory positions that hold OCR tokens, with the \texttt{[CLS]} position as a ``no span'' option, and a two-layer Transformer decoder that generates the answer when the span score does not beat the no-span score (fixed margin 0, never tuned). Both are trained jointly (span cross-entropy + decoder cross-entropy). V1 sees no OCR tokens and therefore uses the decoder only.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, >={Stealth[length=1.6mm]},
+  enc/.style={draw, rounded corners=1pt, align=center, minimum width=1.6cm, minimum height=0.62cm},
+  inp/.style={align=right, inner sep=1pt}]
+\node[enc, fill=blue!8]   (vit)  {ViT-B/16\\(frozen, cached)};
+\node[enc, fill=orange!10, below=0.28cm of vit] (bert) {BERT-Base\\(fine-tuned)};
+\node[enc, fill=yellow!12, below=0.28cm of bert] (lay)  {Layout emb.\\$4\times1001$};
+\node[inp, left=0.22cm of vit]  (i1) {Page image};
+\node[inp, left=0.22cm of bert] (i2) {Question +\\OCR tokens};
+\node[inp, left=0.22cm of lay]  (i3) {OCR boxes\\(0--1000)};
+\node[draw, rounded corners=1pt, fill=red!6, align=center, minimum width=1.7cm, minimum height=2.45cm, right=0.3cm of bert] (fus)
+  {Fusion module\\[2pt]V1, V2: none\\V3, V4: concat.\\V5-noL: x-attn\\V5: x-attn with\\layout query};
+\node[enc, fill=green!8, minimum width=1.25cm, minimum height=1.2cm, right=0.3cm of fus] (dec) {Answer head\\span +\\2-layer\\decoder};
+\node[right=0.18cm of dec] (out) {Answer};
+\foreach \a/\b in {i1/vit, i2/bert, i3/lay} \draw[->] (\a) -- (\b);
+\draw[->] (vit.east) -- (vit.east -| fus.west);
+\draw[->] (bert) -- (fus);
+\draw[->] (lay.east) -- (lay.east -| fus.west);
+\draw[->] (fus) -- (dec);
+\draw[->] (dec) -- (out);
+\end{tikzpicture}
+\caption{Shared backbone. Encoders and answer head are identical across variants; only the fusion module changes (Table~\ref{tab:variants}).}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Variants and the Proposed Fusion}
+Let $T\in\mathbb{R}^{n\times d}$ be the BERT token states, $V\in\mathbb{R}^{m\times d}$ the ViT patch features and $L\in\mathbb{R}^{n\times d}$ the layout embeddings of the text tokens ($n\le512$, $m=576$, $d=768$). The proposed fusion V5 (LG-OVF) computes, per head,
+\begin{equation}
+F=\operatorname{softmax}\!\left(\frac{(T+L)W_Q\,(VW_K)^{\top}}{\sqrt{d_h}}\right)VW_V,
+\label{eq:fusion}
+\end{equation}
+followed by an output projection, a residual connection to $T$, LayerNorm and a feed-forward layer. Adding $L$ to the query is meant to let each OCR token attend to patches near its own position. V5-noL is the identical block with query $TW_Q$, which isolates the contribution of layout guidance. Table~\ref{tab:variants} lists all six variants; V4, V5 and V5-noL see the same information (V5-noL without boxes), so their differences are due to the fusion alone.
+
+\begin{table}[!t]
+\centering
+\caption{The six variants. Memory = tokens passed to the answer head.}
+\label{tab:variants}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l >{\raggedright}p{1.85cm} >{\raggedright}p{3.15cm} c}
+\toprule
+\textbf{Var.} & \textbf{Inputs} & \textbf{Fusion} & \textbf{Memory} \\
+\midrule
+V1 & Image + question & None (ViT patches + question) & 576 + $q$ \\
+V2 & OCR text & None (BERT tokens) & 512 \\
+V3 & Image + OCR & Token-axis concatenation & 1,088 \\
+V4 & Image + OCR + layout & Concatenation; text fused with layout by $\mathrm{Linear}([T;L])$ & 1,088 \\
+V5-noL & Image + OCR & Cross-attention, query $T$ & 512 \\
+V5 (ours) & Image + OCR + layout & Cross-attention, query $T+L$ (Eq.~\ref{eq:fusion}) & 512 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Datasets and Preprocessing}
+\textbf{DocVQA} \cite{docvqa}: the single-page SP-DocVQA set (39,463 training and 5,349 validation questions with the official Microsoft-Read OCR), read from a public copy that ships the same questions, page images and OCR \cite{pixparse}. Test answers are not public, so the official validation set is our \emph{test} set; 2,000 questions from held-out training documents form the validation set used for model selection, and the remaining 37,463 questions are the training set (no document appears in two splits). \textbf{ChartQA} \cite{chartqa} (2,500 test questions), \textbf{InfographicVQA} \cite{infovqa} (1,000 random validation questions) and \textbf{DUDE} \cite{dude} (100 questions, first four pages, 276 pages) are evaluation sets; their pages are OCR'd with Tesseract \cite{tesseract}. For in-domain ChartQA training (E2) we use 12,000 training questions (7,686 images, grouped by image) and 1,000 official validation questions for model selection. Pages are resized to 384\tsp px on the longer side and padded to a white square; boxes are normalised to 0--1000; every sub-word inherits its word's box; answers are matched to an OCR span where possible. No image augmentation is applied, because the frozen ViT features are cached from the original pages. Table~\ref{tab:stats} gives the DocVQA statistics.
+
+\begin{table}[!t]
+\centering
+\caption{SP-DocVQA splits used in this study.}
+\label{tab:stats}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Split} & \textbf{Questions} & \textbf{Pages} & \textbf{OCR words} & \textbf{Tokens} & \textbf{\% trunc.} & \textbf{\% OCR span} \\
+\midrule
+train & 37,463 & 9,663 & 199.7 & 318.9 & 14.6 & 84.1 \\
+val   & 2,000  & 531   & 185.7 & 283.9 & 13.6 & 79.2 \\
+test  & 5,349  & 1,286 & 211.2 & 310.0 & 22.8 & 82.6 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Training Configuration}
+All variants use AdamW ($\beta=(0.9,0.999)$, $\epsilon=10^{-8}$), learning rate $3\times10^{-5}$ for BERT and $10^{-4}$ for new layers, 10\% linear warm-up then linear decay, effective batch 32 (micro-batch 8 $\times$ 4 accumulation steps), weight decay 0.01 (none on biases and LayerNorm), gradient clipping 1.0, dropout 0.1 and FP16 mixed precision. Training runs for 3 epochs with early stopping on validation ANLS (patience 2) and keeps the best checkpoint. Batches group questions of similar length and are trimmed to the longest question in the batch, which does not change the model but avoids computing on padding. Every DocVQA job took about 39\tsp min on one NVIDIA T4 (16\tsp GB); the 17 jobs of this study took about 10 GPU-hours.
+
+\subsection{Evaluation Metrics and Statistics}
+\textbf{ANLS} is the primary metric (DocVQA, InfographicVQA, DUDE): with $\delta=d_L(a_p,a_{gt})/\max(|a_p|,|a_{gt}|)$, $\mathrm{NLS}=1-\delta$ if $\delta<0.5$ and 0 otherwise, maximised over the reference answers and averaged over questions. \textbf{Relaxed accuracy} (RA) is used for ChartQA: numeric answers within 5\% relative error, exact match otherwise. List-valued InfographicVQA answers use ANLSL (NLS after Hungarian alignment). Significance uses a \textbf{paired bootstrap} over questions (10,000 resamples) with two-sided $p$-values \cite{bootstrap}; with several seeds, each question's score is first averaged over the seeds both variants share. $p$-values are Holm-corrected within each table. Seeds 42, 43 and 44 are used for V2, V4, V5-noL and V5 on DocVQA; V1, V3 and the ChartQA jobs use seed 42.
+
+\subsection{Experimental Organisation}
+Table~\ref{tab:exps} lists the experiments. The accompanying notebook runs E1--E6 end to end and writes every table and figure of Section~\ref{sec:results} from saved per-question predictions.
+
+\begin{table}[!t]
+\centering
+\caption{Experiments, research questions and settings.}
+\label{tab:exps}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l >{\raggedright}p{2.6cm} >{\raggedright}p{0.72cm} >{\raggedright\arraybackslash}p{3.5cm}}
+\toprule
+\textbf{ID} & \textbf{Experiment} & \textbf{RQ/O} & \textbf{Setting} \\
+\midrule
+E1 & Pipeline and metric validation & O2 & Box-format check, metric unit tests, oracle/empty predictors, 16-question overfit test \\
+E2 & In-domain ChartQA: V2, V4, V5 & RQ1, RQ2 & 12,000 train / 1,000 val / 2,500 test; seed 42 \\
+E3 & DocVQA controlled ablation & RQ1, RQ2 & 37,463 / 2,000 / 5,349; six variants, three seeds for V2, V4, V5-noL, V5 \\
+E4 & Zero-shot transfer and OCR-shift control & RQ2, RQ3 & DocVQA models on InfoVQA (1,000), ChartQA (2,500), DUDE (100), DocVQA with Tesseract OCR (300) \\
+E5 & Qualitative and error analysis & O6 & Answer sources, error categories, attention maps \\
+E6 & Computational cost & -- & Parameters, T4 throughput and latency, CPU latency \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+
+Experiments are reported in the order of Table~\ref{tab:exps}; E3 on DocVQA is the main controlled comparison.
+
+\subsection{E1: Pipeline and Metric Validation}
+The box-format check gave a coefficient of variation of the right-most box edge of 0.077 under the 0--1000 hypothesis against 0.182 under the pixel hypothesis, confirming normalised boxes; Fig.~\ref{fig:prep} shows the boxes aligned with the text. All metric unit tests passed, an oracle predictor scored 100.00 ANLS and an empty predictor 0.00 on the 2,000 validation questions, and unit tests confirmed that each variant receives exactly its intended inputs (e.g.\ V2 is unaffected by the image and V5-noL by the boxes). In an overfit test on 16 training questions V5 reduced its loss from 15.2 to 0.40 and reached 93.8\% ANLS, so the pipeline can learn.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.92\columnwidth]{fig_preprocessing.png}
+\caption{E1: a DocVQA training page (left) and its $384\times384$ model input with OCR boxes in red (right). Question: ``When is the Board Receipt/Dinner?''; the answer span \emph{Monday, December 8, 1986} was located in the OCR.}
+\label{fig:prep}
+\end{figure}
+
+\subsection{E2: In-Domain Training on Charts (RQ1, RQ2)}
+Charts carry little text (about 40 OCR words per page against about 200 on DocVQA) and many answers depend on bars, lines and legends. Trained on ChartQA with the recipe of Section~III-D, V5 reaches 23.36 RA against 18.44 for V4 and 18.60 for V2 (Table~\ref{tab:e2}): $+4.92$ and $+4.76$ RA points, both $p<0.001$, with the same picture in ANLS. Concatenation (V4) gives no gain over OCR-only ($-0.16$ RA, $p=0.83$). All three ChartQA models are far above their zero-shot DocVQA counterparts (about 12 RA), and V5 also reached the lowest training loss (3.00 vs.\ 3.22 for V4 and 3.31 for V2). This result uses one seed, and V5-noL was not trained on ChartQA.
+
+\begin{table}[!t]
+\centering
+\caption{E2: ChartQA test (2,500 questions), models trained on ChartQA (seed 42). Scores in \% with 95\% CI; gaps from paired bootstrap.}
+\label{tab:e2}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+\textbf{Variant} & \textbf{RA [95\% CI]} & \textbf{ANLS [95\% CI]} & \textbf{Zero-shot RA} \\
+\midrule
+V2 OCR only         & 18.60 [17.08, 20.16] & 14.95 [13.66, 16.28] & 11.88 \\
+V4 + layout concat. & 18.44 [16.96, 19.96] & 15.73 [14.41, 17.09] & 12.12 \\
+V5 cross-attn + layout & \textbf{23.36} [21.72, 25.08] & \textbf{19.96} [18.51, 21.48] & 12.28 \\
+\midrule
+V5$-$V4 & $+4.92$ [$+3.60$, $+6.24$]$^{***}$ & $+4.23$ [$+3.04$, $+5.40$]$^{***}$ & \\
+V5$-$V2 & $+4.76$ [$+3.28$, $+6.24$]$^{***}$ & $+5.02$ [$+3.65$, $+6.37$]$^{***}$ & \\
+V4$-$V2 & $-0.16$ [$-1.56$, $+1.24$] & $+0.78$ [$-0.51$, $+2.08$] & \\
+\bottomrule
+\multicolumn{4}{l}{\scriptsize $^{***}$ two-sided $p<0.001$.}
+\end{tabular}}
+\end{table}
+
+\subsection{E3: DocVQA Controlled Ablation (RQ1)}
+Table~\ref{tab:e3} and Fig.~\ref{fig:e3} give the DocVQA test results, and Table~\ref{tab:sig} the paired tests. Adding OCR to the image is the dominant effect ($+45.5$ ANLS, V3$-$V1). Among OCR-based variants the scores lie within 2 points, but the paired tests separate them. Cross-attention fusion beats concatenation with identical inputs: V5$-$V4 $=+1.20$ ANLS [0.71, 1.69] over three seeds (Holm $p=0.002$), positive on all three seeds ($+0.80$, $+2.55$, $+0.26$), and V5-noL$-$V4 $=+1.72$ (Holm $p=0.002$). On the 5,349 questions of seed 42, V5 alone is correct (ANLS $\ge0.5$) on 298 questions that V4 misses and V4 alone on 248 (exact McNemar $p=0.036$). However, neither fusion beats the OCR-only model (V5$-$V2 $=-0.22$, $p=0.39$), and layout does not help: V5 is 0.52 points below V5-noL ($p=0.025$ before and 0.18 after correction), and adding layout to the concatenation (V4 vs.\ V3) lowers the score by 0.87. V4 is also the least stable variant across seeds ($\pm1.07$ vs.\ $\pm0.27$--$0.33$). Training curves (Fig.~\ref{fig:curves}) show that V5 and V5-noL reach the lowest training loss (1.97--2.01 vs.\ 2.43--2.47 for V4 and 2.20--2.23 for V2) and that validation ANLS was still rising at epoch 3 for every variant, so no run stopped early.
+
+\begin{table}[!t]
+\centering
+\caption{E3: DocVQA test ANLS (\%, 5,349 questions). Seed 42 with 95\% bootstrap CI; mean $\pm$ std over seeds where three were run. Span = share of answers produced by the span head.}
+\label{tab:e3}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Variant} & \textbf{Seed 42 [95\% CI]} & \textbf{3 seeds} & \textbf{Val} & \textbf{Span \%} \\
+\midrule
+V1 image only        & 7.76 [7.13, 8.41]   & --               & 8.21  & 0.0 \\
+V2 OCR only          & 53.56 [52.29, 54.82] & 53.19 $\pm$ 0.33 & 65.75 & 77.7 \\
+V3 image+OCR concat. & 53.29 [52.03, 54.57] & --               & 66.34 & 77.1 \\
+V4 + layout concat.  & 52.42 [51.16, 53.71] & 51.77 $\pm$ 1.07 & 65.52 & 78.8 \\
+V5-noL cross-attn    & \textbf{53.80} [52.54, 55.06] & \textbf{53.49} $\pm$ 0.27 & \textbf{67.05} & 76.3 \\
+V5 cross-attn + layout & 53.23 [51.96, 54.52] & 52.97 $\pm$ 0.33 & 66.40 & 75.1 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{E3: Paired bootstrap tests on the same 5,349 DocVQA questions (gap in ANLS points). Three seeds: per-question scores averaged over seeds 42--44. Holm correction over the 11 comparisons of the notebook's significance table.}
+\label{tab:sig}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+\textbf{Comparison (what it tests)} & \textbf{Seeds} & \textbf{Gap [95\% CI]} & \textbf{$p$} & \textbf{Holm $p$} \\
+\midrule
+V5$-$V4 (fusion vs.\ concat., same inputs) & 3  & $+1.20$ [$+0.71$, $+1.69$] & 0.0002 & \textbf{0.002} \\
+V5-noL$-$V4 (cross-attn vs.\ concat.)      & 3  & $+1.72$ [$+1.22$, $+2.22$] & 0.0002 & \textbf{0.002} \\
+V5$-$V5-noL (layout in the query)          & 3  & $-0.52$ [$-0.96$, $-0.07$] & 0.025  & 0.176 \\
+V5$-$V2 (fusion vs.\ OCR only)             & 3  & $-0.22$ [$-0.71$, $+0.28$] & 0.386  & 1.000 \\
+V4$-$V3 (layout in concatenation)          & 42 & $-0.87$ [$-1.69$, $-0.06$] & 0.034  & 0.206 \\
+V3$-$V2 (image by concatenation)           & 42 & $-0.26$ [$-1.02$, $+0.48$] & 0.494  & 1.000 \\
+V3$-$V1 (OCR added to the image)           & 42 & $+45.53$ [$+44.21$, $+46.87$] & 0.0002 & \textbf{0.002} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_e3_ablation.png}
+\caption{E3: DocVQA test ANLS by variant. Bars: seed 42 with 95\% CI; ticks: seeds 43 and 44.}
+\label{fig:e3}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.68\textwidth]{fig_e3_curves.png}
+\caption{E3 training dynamics (seed 42). Left: training loss (decoder + span cross-entropy). Right: validation ANLS, still rising at epoch 3 for every variant.}
+\label{fig:curves}
+\end{figure*}
+
+\textbf{Complexity within DocVQA (RQ2).} Table~\ref{tab:density} splits the test set into quartiles of OCR-token density. The V5$-$V4 gain is positive in every quartile and significant in three, but it does not grow with density: it is $+1.28$ on the sparsest pages, $+0.66$ on the third quartile and $+1.64$ on the densest. (The official per-question type labels were not available in this run, so the analysis by question type was not performed.)
+
+\begin{table}[!t]
+\centering
+\caption{RQ2 within DocVQA: V5$-$V4 by text density (three seeds; ANLS \%).}
+\label{tab:density}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Quartile} & \textbf{Tokens} & \textbf{$n$} & \textbf{V4} & \textbf{V5} & \textbf{Gap [95\% CI]} & \textbf{Holm $p$} \\
+\midrule
+Q1 (sparsest) & 26--175  & 1,339 & 52.59 & 53.87 & $+1.28$ [$+0.23$, $+2.32$] & 0.047 \\
+Q2            & 176--294 & 1,339 & 56.46 & 57.69 & $+1.24$ [$+0.22$, $+2.24$] & 0.047 \\
+Q3            & 295--466 & 1,337 & 55.70 & 56.36 & $+0.66$ [$-0.29$, $+1.61$] & 0.167 \\
+Q4 (densest)  & 467--512 & 1,334 & 42.31 & 43.94 & $+1.64$ [$+0.66$, $+2.62$] & 0.006 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{E4: Zero-Shot Transfer and OCR Shift (RQ2, RQ3)}
+Table~\ref{tab:e4} and Fig.~\ref{fig:e4} evaluate the DocVQA-trained models without retraining. All variants transfer poorly (about 10 ANLS on InfographicVQA, 12 RA on ChartQA). The seed-averaged V5$-$V4 gap is significant after Holm correction on DocVQA and on the Tesseract control ($+2.80$), positive but not significant on InfographicVQA ($+0.85$) and DUDE ($+3.05$, $n=100$), and negative but not significant on ChartQA ($-0.44$). Against V2, V5 is not significantly different on any set. Replacing the Microsoft OCR by Tesseract on the same 300 DocVQA questions costs every OCR-based variant 16.0--17.2 ANLS points (V5 $-16.60$, V4 $-16.24$, V2 $-15.98$), while V1 is unchanged ($+0.19$): OCR quality, not fusion, determines robustness to OCR shift.
+
+\begin{table*}[!t]
+\centering
+\caption{E4: DocVQA-trained variants without retraining (scores in \%; seed 42). Right: V5$-$V4 gap averaged over three seeds, paired bootstrap, Holm correction across the five sets. OCR shift: change on the same 300 DocVQA questions when Microsoft OCR is replaced by Tesseract.}
+\label{tab:e4}
+\footnotesize
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Set (metric, $n$)} & \textbf{V1} & \textbf{V2} & \textbf{V3} & \textbf{V4} & \textbf{V5-noL} & \textbf{V5} & \textbf{V5$-$V4 (3 seeds) [95\% CI]} & \textbf{Holm $p$} \\
+\midrule
+DocVQA (ANLS, 5,349)          & 7.76 & 53.56 & 53.29 & 52.42 & \textbf{53.80} & 53.23 & $+1.20$ [$+0.71$, $+1.69$] & \textbf{0.001} \\
+DocVQA, Tesseract OCR (ANLS, 300) & 7.18 & \textbf{32.12} & 29.79 & 30.24 & 30.86 & 30.48 & $+2.80$ [$+0.96$, $+4.68$] & \textbf{0.010} \\
+InfographicVQA (ANLS, 1,000)  & 3.87 & 9.86 & 10.38 & 9.67 & 10.25 & \textbf{10.58} & $+0.85$ [$+0.01$, $+1.70$] & 0.140 \\
+ChartQA (RA, 2,500)           & 6.80 & 11.88 & \textbf{12.32} & 12.12 & 11.96 & 12.28 & $-0.44$ [$-1.08$, $+0.19$] & 0.177 \\
+DUDE (ANLS, 100)              & 5.79 & 15.47 & 16.34 & 11.28 & \textbf{21.89} & 16.83 & $+3.05$ [$-0.30$, $+6.66$] & 0.148 \\
+\midrule
+OCR shift, MS$\rightarrow$Tesseract (pts) & $+0.19$ & $-15.98$ & $-17.19$ & $-16.24$ & $-16.16$ & $-16.60$ & & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_e4_transfer.png}
+\caption{E4: every variant on every evaluation set (seed 42, 95\% CI) and, right, the three-seed V5$-$V4 gap with 95\% CI; intervals crossing the dashed line are not significant.}
+\label{fig:e4}
+\end{figure*}
+
+\subsection{E5: Qualitative and Error Analysis (O6)}
+Table~\ref{tab:err} breaks down how answers are produced and where they fail (DocVQA, seed 42). About three quarters of the answers of every OCR-based variant come from the span head, whose accuracy is nearly identical across variants (61.6--63.2 ANLS). The variants differ in the \emph{decoder} answers---questions whose answer is not a span: 18.2 ANLS for V4 against 23.6 for V2 and 24.5 for V5. Accordingly, V5 makes fewer ``generation'' and ``not an OCR span'' errors than V4. Confusions between numeric fields of the same kind (the TOTAL/SUBTOTAL type) are almost constant across variants (364--372), so no fusion removes them. Fig.~\ref{fig:attn} shows the cross-attention of V5 from the answer tokens to the image patches on questions that V5 answers correctly: the attention is diffuse and concentrates on page margins and blank regions rather than on the answer's box.
+
+\begin{table}[!t]
+\centering
+\caption{E5: Answer sources and error categories on DocVQA (seed 42). Errors: questions with ANLS $<0.5$.}
+\label{tab:err}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & \textbf{V1} & \textbf{V2} & \textbf{V3} & \textbf{V4} & \textbf{V5-noL} & \textbf{V5} \\
+\midrule
+Span answers (\%)             & 0.0 & 77.7 & 77.1 & 78.8 & 76.3 & 75.1 \\
+ANLS of span answers          & --  & 62.1 & 63.0 & 61.6 & 63.2 & 62.8 \\
+ANLS of decoder answers       & 7.8 & 23.6 & 20.7 & 18.2 & 23.7 & \textbf{24.5} \\
+\midrule
+Errors, total                 & 4,815 & 2,283 & 2,298 & 2,354 & \textbf{2,269} & 2,304 \\
+\quad wrong text span         & 172 & 1,195 & 1,162 & 1,171 & 1,203 & 1,182 \\
+\quad wrong numeric field     & 205 & 364 & 358 & 366 & 372 & 371 \\
+\quad answer not an OCR span  & 758 & 201 & 228 & 247 & 203 & 217 \\
+\quad generation error        & 3,679 & 522 & 550 & 570 & 491 & 532 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_e5_attention.png}
+\caption{E5: V5 cross-attention from the answer tokens to the image patches (averaged over heads) on four DocVQA test questions that V5 answers correctly; dashed box = OCR answer region. The attention does not concentrate on the answer region.}
+\label{fig:attn}
+\end{figure*}
+
+\subsection{E6: Computational Cost}
+Table~\ref{tab:cost} reports parameters and measured cost. V5 adds 3.54\tsp M parameters (+1.5\%) over V4; because its memory has 512 instead of 1,088 tokens, its GPU cost is the same as V4's (28.9 vs.\ 28.5\tsp ms per question at batch 1; 19.8 vs.\ 19.9 at batch 32) and it is 7.4\% faster on CPU. V2, which has no image encoder, needs half the latency of any vision variant for the same DocVQA accuracy.
+
+\begin{table}[!t]
+\centering
+\caption{E6: Computational cost (T4 GPU; CPU with 2 threads, batch 1). Inference times include running the ViT.}
+\label{tab:cost}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Var.} & \textbf{Params} & \textbf{Trainable} & \textbf{Train} & \textbf{Epoch} & \textbf{Peak} & \textbf{GPU b32} & \textbf{GPU b1} & \textbf{CPU} \\
+ & \textbf{(M)} & \textbf{(M)} & \textbf{(samp./s)} & \textbf{(min)} & \textbf{(GB)} & \textbf{(ms/q)} & \textbf{(ms)} & \textbf{(ms)} \\
+\midrule
+V1     & 233.91 & 148.12 & 118.1 & 5.3  & 3.39 & 14.2 & 37.9 & 1,530 \\
+V2     & 148.12 & 148.12 & 52.0  & 12.0 & 4.57 & 9.3  & 14.5 & 578 \\
+V3     & 233.92 & 148.12 & 49.2  & 12.7 & 4.92 & 19.0 & 27.3 & 1,811 \\
+V4     & 238.17 & 152.38 & 48.5  & 12.9 & 5.03 & 19.9 & 28.5 & 1,834 \\
+V5-noL & 238.64 & 152.84 & 49.2  & 12.7 & 5.11 & 21.6 & 28.1 & 1,675 \\
+V5     & 241.72 & 155.92 & 48.6  & 12.8 & 5.17 & 19.8 & 28.9 & 1,699 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%=====================================================================
+\section{Discussion}
+
+\subsection{Interpretation of Findings}
+\textbf{OCR carries the answer on text-dense pages.} Adding OCR to the image raises ANLS by 45.5 points, and the image-only model reaches 7.8 ANLS. A frozen ImageNet ViT at 384\tsp px cannot read document text, so on DocVQA---where 83\% of answers are literal OCR spans---the OCR stream alone already determines most answers. This explains why no vision variant beats the OCR-only model on DocVQA (V5$-$V2 $=-0.22$) and is consistent with the finding that OCR-free models lag on text-dense pages \cite{donut,pix2struct}.
+
+\textbf{Why concatenation underperforms.} Concatenation doubles the memory seen by the answer decoder to 1,088 tokens, 576 of which are frozen image features that are not aligned with the text. Three measurements indicate that this impairs the \emph{generative} path rather than the span path. First, V4 has the highest training loss of all OCR-based variants (2.43--2.47 vs.\ 1.97 for V5) and the lowest first-epoch validation ANLS (58.7 vs.\ 63.0), so it fits the data more slowly, not merely generalises worse. Second, its span answers are as accurate as those of the other variants (61.6 vs.\ 62.1--63.2 ANLS), while its decoder answers are clearly worse (18.2 vs.\ 23.6 for V2 and 24.5 for V5; Table~\ref{tab:err}). Third, V4 varies three times more across seeds than V5. The cross-attention block instead keeps the memory at the 512 text positions and adds visual evidence through a residual connection, so the text representation is preserved and the decoder is not diluted. This is why fusion recovers the OCR-only level on DocVQA and beats concatenation by 1.2--1.7 points.
+
+\textbf{Why fusion pays off on charts.} On ChartQA the OCR text is short and many answers depend on the graphic (the height of a bar, the colour of a line). Concatenation again brings no benefit over OCR-only, whereas cross-attention lets the few OCR tokens (axis labels, legend entries) retrieve the patches they refer to, and V5 gains 4.8--4.9 RA points over both baselines with a lower training loss. Visual evidence thus helps when it carries information that the OCR does not, and only if it enters through a mechanism that preserves the text stream.
+
+\textbf{Why layout guidance does not help.} Adding the layout embedding to the query was intended to direct each token to nearby patches, but V5-noL is at least as good as V5 on DocVQA ($+0.52$, not significant after correction), and layout also slightly hurts concatenation (V4$-$V3 $=-0.87$). The attention maps of Fig.~\ref{fig:attn} show why: after three epochs, the attention of V5 is not concentrated on the answer region but spread over blank areas and page margins, so the layout-conditioned query has not learned localisation. Two plausible reasons are that the layout tables are learned from scratch in only three epochs, and that BERT already encodes reading order, which carries much of the layout information of single-column pages. We did not test these explanations directly.
+
+\textbf{What the evidence does not show.} The fusion advantage does not grow monotonically with text density (Table~\ref{tab:density}), and zero-shot transfer is weak for every variant, so differences on InfographicVQA, ChartQA and DUDE without retraining are small and mostly not significant. We make no claim about the flatness of the loss landscape or about generalisation beyond the measured sets.
+
+\subsection{Relation to Research Objectives and Questions}
+\textbf{O1--O2} were met by the 18-study review and by the DocVQA, InfographicVQA, ChartQA and DUDE gradient; E1 validated the data, boxes and metrics. \textbf{O3--O4} were met by one backbone with a swappable fusion module: six variants were trained under one budget, and V4, V5-noL and V5 isolate the fusion. \textbf{O5} was met by the in-domain (E2), within-DocVQA (Table~\ref{tab:density}) and zero-shot (E4) evaluations. \textbf{O6} was addressed by the error analysis: wrong text spans (about 1,200 per variant) and confusions between numeric fields of the same kind (about 365) are the main remaining errors, and no fusion variant reduces the latter.
+
+\textbf{RQ1} is answered \emph{yes against concatenation}: cross-attention beats concatenation with identical inputs on DocVQA (+1.20 ANLS, three seeds, Holm $p=0.002$) and on ChartQA (+4.92 RA). Against the OCR-only model the answer depends on the document type: the two are equal on DocVQA, while on ChartQA the fusion is +4.76 RA better. \textbf{RQ2} is answered \emph{across document types but not within DocVQA}: the gain is largest where the answer depends on graphics (charts), but it does not grow with text density on DocVQA. \textbf{RQ3} is answered \emph{partly}: V5 keeps a significant lead over V4 under Tesseract OCR (+2.80), but it loses as much accuracy as every other OCR-based variant (about 16 points), and the DUDE and InfographicVQA results are not significant. The hypothesis behind the method's name---that conditioning the attention on layout is what helps---is \emph{not} supported.
+
+\subsection{Limitations}
+\begin{itemize}
+\item \emph{Compute.} Training lasted three epochs and validation ANLS was still rising for every variant; the ViT was frozen and the input resolution was 384\tsp px. Absolute scores (about 53 ANLS) are therefore far below pre-trained document models (0.70--0.83 \cite{layoutlm,layoutlmv2,layoutlmv3}); only the relative comparison is meaningful.
+\item \emph{Seeds and coverage.} V1, V3 and all ChartQA models use one seed; V5-noL was not trained on ChartQA, so the chart result cannot yet be attributed to cross-attention rather than layout; DUDE has 100 questions.
+\item \emph{Evaluation protocol.} The official DocVQA validation set serves as the test set; our validation questions come from training documents, which explains the gap between validation (about 66) and test (about 53) ANLS. InfographicVQA, ChartQA and DUDE rely on Tesseract OCR, and the official DocVQA question-type labels were not available, so the analysis by question type was not performed.
+\item \emph{No external baseline.} We did not fine-tune a pre-trained document model such as LayoutLMv3 under the same budget, so we cannot place the size of the fusion effect relative to the effect of pre-training.
+\end{itemize}
+
+\subsection{Future Work}
+Building directly on these findings, future work will (i) train V5-noL and three seeds on ChartQA to confirm that the chart gain comes from cross-attention; (ii) fine-tune the ViT at higher resolution and train longer, to test whether vision helps on text-dense pages once the image encoder can read; (iii) test alternative ways to inject layout (relative-position attention biases as in TILT \cite{tilt}, layout in keys and values, or an attention-localisation loss) since an additive query embedding did not learn to localise; (iv) evaluate on key-information-extraction datasets (FUNSD, CORD), where explicit spatial fusion is reported to matter most \cite{marten}, and target the numeric-field confusions that no variant removed; (v) add a pre-trained baseline (LayoutLMv3-Base) under the same budget; and (vi) replace Tesseract with a stronger OCR engine, since OCR quality caused the largest single loss.
+
+\subsection{Synthesis}
+The state of the art improves document VQA mainly by pre-training, scale and resolution \cite{layoutlmv3,docowl15}, and recent explicit-alignment work discards its alignment at inference \cite{marten}. Our controlled study isolates the fusion step and shows that it matters on its own: with identical inputs and budget, cross-attention fusion is more accurate, more stable and no slower than concatenation, and on charts it is the only way the image improved over OCR. It also qualifies a common design assumption: adding layout to the fusion query did not help, and on text-dense pages vision added nothing beyond good OCR. This explains, in a controlled setting, why OCR-based and OCR-free systems excel on different document types, and it points future effort towards how visual evidence is routed to the text rather than towards more layout embeddings.
+
+%=====================================================================
+\section{Conclusion}
+We compared six fusion variants of one OCR-aware document VQA backbone under an identical single-GPU budget, on all SP-DocVQA training and test questions with three seeds and paired statistical tests. Cross-attention fusion beats concatenation with the same inputs (+1.20 ANLS on DocVQA, Holm $p=0.002$; +4.92 RA on ChartQA), mainly because concatenation impairs the generative answer path while cross-attention preserves the text representation. On text-dense DocVQA pages, however, no vision variant beats the OCR-only model, robustness to OCR errors is unchanged, and conditioning the attention query on layout---the defining feature of the proposed LG-OVF---gives no benefit. The practical conclusion is to fuse vision into the text stream by cross-attention when the answers depend on graphics, to invest in OCR quality when they depend on text, and not to expect layout-conditioned queries to help without stronger visual encoders or longer training. The accompanying notebook reproduces every result reported here.
+
+\medskip
+
+\printbibliography
+
+\end{document}

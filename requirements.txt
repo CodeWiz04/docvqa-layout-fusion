@@ -1,9 +1,14 @@
-torch>=2.1
-torchvision>=0.16
-transformers>=4.40
-pillow
+# Versions of the reported Kaggle run (Python 3.13). Colab/Kaggle already ship torch and torchvision.
+torch>=2.4
+torchvision
+transformers>=4.44
+datasets>=2.20
+sacrebleu
+pytesseract        # also needs the tesseract-ocr system package (apt-get install tesseract-ocr)
 numpy
-matplotlib
 pandas
+pillow
+matplotlib
+scipy
 tqdm
-jupyter
+PyMuPDF            # only for "DUDE Preprocessing/"

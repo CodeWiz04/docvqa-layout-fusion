@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite it as below."
+title: "Does Layout Guidance Help? A Controlled Study of OCR-Vision Fusion for Document Visual Question Answering"
+type: software
+authors:
+  - given-names: Shafan
+    family-names: Ali
+    affiliation: "FAST-NUCES, Lahore, Pakistan"
+  - given-names: Abdul
+    family-names: Hadi
+    affiliation: "FAST-NUCES, Lahore, Pakistan"
+  - name: "Zain-ul-Abidin"
+    affiliation: "FAST-NUCES, Lahore, Pakistan"
+repository-code: "https://github.com/CodeWiz04/docvqa-layout-fusion"
+license: MIT
+date-released: 2026-11-23
+keywords:
+  - document visual question answering
+  - DocVQA
+  - multimodal fusion
+  - cross-attention
+  - layout

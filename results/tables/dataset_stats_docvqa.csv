@@ -1,0 +1,4 @@
+split,questions,pages,avg OCR words,avg tokens (<=512),% truncated at 512,% answer is an OCR span,% span inside 512-token window
+train,37463,9663,199.7,318.9,14.6,84.1,82.0
+val,2000,531,185.7,283.9,13.6,79.2,77.0
+test,5349,1286,211.2,310.0,22.8,82.6,78.4

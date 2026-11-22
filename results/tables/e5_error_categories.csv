@@ -1,0 +1,7 @@
+Error category,V1,V2,V3,V4,V5-noL,V5
+empty prediction,1,1,0,0,0,2
+wrong numeric field (TOTAL/SUBTOTAL-type),205,364,358,366,372,371
+wrong text span,172,1195,1162,1171,1203,1182
+answer not an OCR span,758,201,228,247,203,217
+generation error (text not on page),3679,522,550,570,491,532
+total wrong (ANLS < 0.5),4815,2283,2298,2354,2269,2304

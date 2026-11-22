@@ -1,0 +1,18 @@
+job,experiment,train h,eval h,total h
+docvqa__V4__s42,E3,0.6,0.03,0.68
+docvqa__V5__s42,E3,0.62,0.03,0.7
+docvqa__V2__s42,E3,0.57,0.05,0.68
+docvqa__V1__s42,E3,0.29,0.06,0.39
+docvqa__V3__s42,E3,0.6,0.03,0.68
+docvqa__V4__s43,E3-seeds,0.6,0.03,0.68
+docvqa__V5__s43,E3-seeds,0.62,0.03,0.7
+docvqa__V5-noL__s43,E3-seeds,0.62,0.03,0.7
+docvqa__V2__s43,E3-seeds,0.57,0.05,0.68
+docvqa__V4__s44,E3-seeds,0.6,0.03,0.68
+docvqa__V5__s44,E3-seeds,0.62,0.03,0.7
+docvqa__V5-noL__s44,E3-seeds,0.62,0.03,0.7
+docvqa__V2__s44,E3-seeds,0.57,0.05,0.68
+docvqa__V5-noL__s42,E3-abl,0.62,0.03,0.7
+chartqa__V2__s42,E2,0.18,0.02,0.22
+chartqa__V4__s42,E2,0.19,0.01,0.22
+chartqa__V5__s42,E2,0.2,0.01,0.22

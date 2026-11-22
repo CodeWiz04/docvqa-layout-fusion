@@ -1,0 +1,51 @@
+Run 'kaggle_full_hybrid_hf': preset kaggle_full, answer head hybrid, seeds [42, 43, 44], 17/17 jobs finished, configuration fcddb75e2b. Training data: 37463 DocVQA questions, 3 epochs max, patience 2, 384 px, effective batch 32.
+
+E3 (DocVQA test, 5349 questions, seed 42): V1 7.76 [7.13, 8.41]; V2 53.56 [52.29, 54.82]; V3 53.29 [52.03, 54.57]; V4 52.42 [51.16, 53.71]; V5-noL 53.80 [52.54, 55.06]; V5 53.23 [51.96, 54.52]. Highest: V5-noL.
+
+  V5 - V4 (proposed fusion vs concatenation, identical inputs (headline); seeds: 42 only): +0.80 [+0.02, +1.58] pts, p = 0.045, Holm p = 0.225.
+
+  V5 - V4 (proposed fusion vs concatenation, identical inputs (headline); seeds: 3): +1.20 [+0.71, +1.69] pts, p = 0.0002, Holm p = 0.0022.
+
+  V5 - V2 (proposed vs strongest single modality; seeds: 42 only): -0.33 [-1.13, +0.47] pts, p = 0.4006, Holm p = 1.0.
+
+  V5 - V2 (proposed vs strongest single modality; seeds: 3): -0.22 [-0.71, +0.28] pts, p = 0.3862, Holm p = 1.0.
+
+  V5 - V5-noL (effect of layout in the query (layout guidance); seeds: 42 only): -0.57 [-1.32, +0.20] pts, p = 0.1446, Holm p = 0.5783.
+
+  V5 - V5-noL (effect of layout in the query (layout guidance); seeds: 3): -0.52 [-0.96, -0.07] pts, p = 0.0252, Holm p = 0.1764.
+
+  V5-noL - V4 (cross-attention vs concatenation, without layout in the fusion; seeds: 42 only): +1.38 [+0.56, +2.17] pts, p = 0.0014, Holm p = 0.0112.
+
+  V5-noL - V4 (cross-attention vs concatenation, without layout in the fusion; seeds: 3): +1.72 [+1.22, +2.22] pts, p = 0.0002, Holm p = 0.0022.
+
+  V4 - V3 (adding layout to concatenation; seeds: 42 only): -0.87 [-1.69, -0.06] pts, p = 0.0344, Holm p = 0.2064.
+
+  V3 - V2 (adding the image by concatenation; seeds: 42 only): -0.26 [-1.02, +0.48] pts, p = 0.4938, Holm p = 1.0.
+
+  V3 - V1 (adding OCR to the image; seeds: 42 only): +45.53 [+44.21, +46.87] pts, p = 0.0002, Holm p = 0.0022.
+
+V5 > V4 in 3 of 3 seeds.
+
+RQ2 within DocVQA, V5 - V4 by question type: unknown (n=5349) +1.20 [+0.71, +1.69], Holm p 0.0002.
+
+RQ2 within DocVQA, by text density: Q1 (sparsest) +1.28 [+0.23, +2.32]; Q2 +1.24 [+0.22, +2.24]; Q3 +0.66 [-0.29, +1.61]; Q4 (densest) +1.64 [+0.66, +2.62].
+
+E4 DocVQA (ANLS, n=5349, seeds 3): V4 51.77, V5 52.97, gap +1.20 [+0.71, +1.69]; V5 higher, significant after Holm correction.
+
+E4 DocVQA (Tesseract OCR) (ANLS, n=300, seeds 3): V4 29.35, V5 32.15, gap +2.80 [+0.96, +4.68]; V5 higher, significant after Holm correction.
+
+E4 InfographicVQA (ANLS, n=1000, seeds 3): V4 9.71, V5 10.56, gap +0.85 [+0.01, +1.70]; not statistically significant after Holm correction.
+
+E4 ChartQA (RA, n=2500, seeds 3): V4 12.28, V5 11.84, gap -0.44 [-1.08, +0.19]; not statistically significant after Holm correction.
+
+E4 DUDE (ANLS, n=100, seeds 3): V4 14.45, V5 17.51, gap +3.05 [-0.30, +6.66]; not statistically significant after Holm correction.
+
+OCR-shift control (same DocVQA questions, Microsoft -> Tesseract): V1 +0.19, V2 -15.98, V3 -17.19, V4 -16.24, V5-noL -16.16, V5 -16.60 pts.
+
+E2 in-domain: ChartQA V2: 18.60 [17.08, 20.16]; ChartQA V4: 18.44 [16.96, 19.96]; ChartQA V5: 23.36 [21.72, 25.08].
+
+E2 gaps: ChartQA V5 - V4 (RA) +4.92 [+3.60, +6.24], p 0.0002; ChartQA V5 - V4 (ANLS) +4.23 [+3.04, +5.40], p 0.0002; ChartQA V5 - V2 (RA) +4.76 [+3.28, +6.24], p 0.0002; ChartQA V5 - V2 (ANLS) +5.02 [+3.65, +6.37], p 0.0002; ChartQA V4 - V2 (RA) -0.16 [-1.56, +1.24], p 0.8281; ChartQA V4 - V2 (ANLS) +0.78 [-0.51, +2.08], p 0.2402.
+
+E6: V1 233.91 M params, 37.9 ms (GPU, batch 1); V2 148.12 M params, 14.5 ms (GPU, batch 1); V3 233.92 M params, 27.3 ms (GPU, batch 1); V4 238.17 M params, 28.5 ms (GPU, batch 1); V5-noL 238.64 M params, 28.1 ms (GPU, batch 1); V5 241.72 M params, 28.9 ms (GPU, batch 1).
+
+Interpretation, limitations and comparison with the literature belong in the Discussion; this text states measured results only.

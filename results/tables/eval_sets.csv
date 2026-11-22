@@ -1,0 +1,6 @@
+set,questions,avg OCR words/page
+DocVQA,5349,204.4
+DocVQA (Tesseract OCR),300,193.4
+InfographicVQA,1000,208.4
+ChartQA,2500,41.0
+DUDE,100,

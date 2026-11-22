@@ -1,0 +1,12 @@
+Comparison,What it tests,Seeds,A (%),B (%),Gap (pts) [95% CI],Relative (%),p (two-sided),N,"p (Holm, this table)","Significant (Holm, 0.05)"
+V5 - V4,"proposed fusion vs concatenation, identical inputs (headline)",42 only,53.23,52.42,"+0.80 [+0.02, +1.58]",1.5,0.045,5349,0.225,False
+V5 - V4,"proposed fusion vs concatenation, identical inputs (headline)",3,52.97,51.77,"+1.20 [+0.71, +1.69]",2.3,0.0002,5349,0.0022,True
+V5 - V2,proposed vs strongest single modality,42 only,53.23,53.56,"-0.33 [-1.13, +0.47]",-0.6,0.4006,5349,1.0,False
+V5 - V2,proposed vs strongest single modality,3,52.97,53.19,"-0.22 [-0.71, +0.28]",-0.4,0.3862,5349,1.0,False
+V5 - V5-noL,effect of layout in the query (layout guidance),42 only,53.23,53.8,"-0.57 [-1.32, +0.20]",-1.1,0.1446,5349,0.5783,False
+V5 - V5-noL,effect of layout in the query (layout guidance),3,52.97,53.49,"-0.52 [-0.96, -0.07]",-1.0,0.0252,5349,0.1764,False
+V5-noL - V4,"cross-attention vs concatenation, without layout in the fusion",42 only,53.8,52.42,"+1.38 [+0.56, +2.17]",2.6,0.0014,5349,0.0112,True
+V5-noL - V4,"cross-attention vs concatenation, without layout in the fusion",3,53.49,51.77,"+1.72 [+1.22, +2.22]",3.3,0.0002,5349,0.0022,True
+V4 - V3,adding layout to concatenation,42 only,52.42,53.29,"-0.87 [-1.69, -0.06]",-1.6,0.0344,5349,0.2064,False
+V3 - V2,adding the image by concatenation,42 only,53.29,53.56,"-0.26 [-1.02, +0.48]",-0.5,0.4938,5349,1.0,False
+V3 - V1,adding OCR to the image,42 only,53.29,7.76,"+45.53 [+44.21, +46.87]",587.0,0.0002,5349,0.0022,True

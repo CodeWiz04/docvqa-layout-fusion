@@ -1,0 +1,1950 @@
+{
+ "run_name": "kaggle_full_hybrid_hf",
+ "fingerprint": "fcddb75e2b",
+ "created": "Sun Nov 22 19:23:39 2026",
+ "smoke": false,
+ "config": {
+  "fingerprint": "fcddb75e2b",
+  "preset": "kaggle_full",
+  "answer_head": "hybrid",
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "smoke": false,
+  "data": {
+   "src_dir": "",
+   "run_dir": "/kaggle/working/docvqa_lgovf/runs/kaggle_full_hybrid_hf",
+   "local_dir": "/tmp/lgovf_local",
+   "train_q": null,
+   "val_q": 2000,
+   "test_q": null,
+   "store_side": 768,
+   "img_size": 384,
+   "patch_size": 16,
+   "img_mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "img_std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "tokenizer_name": "bert-base-uncased",
+   "max_seq_len": 512,
+   "max_answer_len": 32,
+   "box_grid": 1000,
+   "batch_size": 8,
+   "num_workers": 2,
+   "aug_rotate_deg": 0.0,
+   "aug_jitter": 0.2,
+   "aug_noise_p": 0.3,
+   "accept_partial": false,
+   "data_source": "hf",
+   "copy_local": true,
+   "control_n": 300,
+   "seed": 42
+  },
+  "model": {
+   "vit_name": "google/vit-base-patch16-224-in21k",
+   "bert_name": "bert-base-uncased",
+   "dec_layers": 2,
+   "dec_ff": 2048,
+   "fusion_ffn_mult": 2,
+   "dropout": 0.1,
+   "max_answer_len": 32,
+   "answer_head": "hybrid",
+   "span_weight": 1.0,
+   "null_margin": 0.0,
+   "max_span_tokens": 40,
+   "grad_ckpt": false,
+   "tiny": false,
+   "vit_frozen": true
+  },
+  "train": {
+   "effective_batch": 32,
+   "micro_batch": 0,
+   "eval_batch": 32,
+   "epochs": 3,
+   "patience": 2,
+   "lr_pretrained": 3e-05,
+   "lr_new": 0.0001,
+   "weight_decay": 0.01,
+   "warmup_frac": 0.1,
+   "clip": 1.0,
+   "fp16": true,
+   "ckpt_every_min": 20,
+   "length_bucketing": true,
+   "compact_resume": true
+  },
+  "eval": {
+   "n_info": 1000,
+   "n_chart": null,
+   "n_dude": null,
+   "dude_max_pages": 4,
+   "control_n": 300,
+   "e2_train_q": 12000,
+   "e2_val_q": 1000,
+   "ocr_workers": 4,
+   "max_side": 2500,
+   "n_boot": 1000,
+   "n_boot_final": 10000,
+   "sample_seed": 42
+  },
+  "run": {
+   "E3_core": true,
+   "E3_seeds": true,
+   "E3_fusion_ablation": true,
+   "E4_transfer": true,
+   "E2_chartqa": true,
+   "E2_infovqa": false
+  }
+ },
+ "runtime": {
+  "micro_batch": 8,
+  "accum_steps": 4,
+  "grad_ckpt": false,
+  "probe_peak_gb": 4.437774336,
+  "gpu": "Tesla T4"
+ },
+ "versions": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "datasets": "4.8.5",
+  "sacrebleu": "2.6.0",
+  "gpu": "Tesla T4"
+ },
+ "jobs": {
+  "docvqa__V4__s42": "done",
+  "docvqa__V5__s42": "done",
+  "docvqa__V2__s42": "done",
+  "docvqa__V1__s42": "done",
+  "docvqa__V3__s42": "done",
+  "docvqa__V4__s43": "done",
+  "docvqa__V5__s43": "done",
+  "docvqa__V5-noL__s43": "done",
+  "docvqa__V2__s43": "done",
+  "docvqa__V4__s44": "done",
+  "docvqa__V5__s44": "done",
+  "docvqa__V5-noL__s44": "done",
+  "docvqa__V2__s44": "done",
+  "docvqa__V5-noL__s42": "done",
+  "chartqa__V2__s42": "done",
+  "chartqa__V4__s42": "done",
+  "chartqa__V5__s42": "done"
+ },
+ "job_info": {
+  "chartqa__V2__s42": {
+   "variant": "V2",
+   "seed": 42,
+   "dataset": "chartqa",
+   "params_total": 148115970,
+   "params_trainable": 148115970,
+   "epochs_run": 3,
+   "best_val": 0.184,
+   "select_metric": "ra",
+   "train_time_min": 5.771147127946218,
+   "time_per_epoch_s": 115.42294255892436,
+   "samples_per_s": 104.79612194149615,
+   "peak_mem_gb": 4.395255296,
+   "n_train": 12000,
+   "n_val": 1000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 5.313462094624837,
+     "val": 0.138,
+     "val_span_share": 0.134,
+     "epoch_train_s": 130.41248083114624,
+     "samples_per_s": 92.01573287711015
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.7733374265034993,
+     "val": 0.184,
+     "val_span_share": 0.197,
+     "epoch_train_s": 108.29157400131226,
+     "samples_per_s": 110.81194553377335
+    },
+    {
+     "epoch": 3,
+     "train_loss": 3.3144218196868898,
+     "val": 0.184,
+     "val_span_share": 0.23,
+     "epoch_train_s": 107.56477284431458,
+     "samples_per_s": 111.56068741360494
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 7.140057161450386,
+   "latency_ms_batch1": 24.571537971496582,
+   "eval_batch": 32
+  },
+  "chartqa__V4__s42": {
+   "variant": "V4",
+   "seed": 42,
+   "dataset": "chartqa",
+   "params_total": 238174722,
+   "params_trainable": 152376066,
+   "epochs_run": 3,
+   "best_val": 0.199,
+   "select_metric": "ra",
+   "train_time_min": 5.867312916119894,
+   "time_per_epoch_s": 117.34625832239787,
+   "samples_per_s": 102.263451354776,
+   "peak_mem_gb": 4.860130816,
+   "n_train": 12000,
+   "n_val": 1000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 5.247821275711059,
+     "val": 0.134,
+     "val_span_share": 0.166,
+     "epoch_train_s": 117.65263843536377,
+     "samples_per_s": 101.9951627059565
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.7443105945587156,
+     "val": 0.18,
+     "val_span_share": 0.297,
+     "epoch_train_s": 117.76760697364807,
+     "samples_per_s": 101.89559173674256
+    },
+    {
+     "epoch": 3,
+     "train_loss": 3.2215787200927735,
+     "val": 0.199,
+     "val_span_share": 0.307,
+     "epoch_train_s": 116.61852955818176,
+     "samples_per_s": 102.89959962162891
+    }
+   ],
+   "memory_tokens": 1088,
+   "infer_ms_per_q_batch": 15.735259279608727,
+   "latency_ms_batch1": 43.22850704193115,
+   "eval_batch": 32
+  },
+  "chartqa__V5__s42": {
+   "variant": "V5",
+   "seed": 42,
+   "dataset": "chartqa",
+   "params_total": 241718274,
+   "params_trainable": 155919618,
+   "epochs_run": 3,
+   "best_val": 0.235,
+   "select_metric": "ra",
+   "train_time_min": 5.697284281253815,
+   "time_per_epoch_s": 113.9456856250763,
+   "samples_per_s": 105.31385135607884,
+   "peak_mem_gb": 4.992569344,
+   "n_train": 12000,
+   "n_val": 1000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 5.2209480819702145,
+     "val": 0.164,
+     "val_span_share": 0.149,
+     "epoch_train_s": 113.65347814559937,
+     "samples_per_s": 105.58409822378707
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.5275724391937255,
+     "val": 0.212,
+     "val_span_share": 0.288,
+     "epoch_train_s": 113.91359758377075,
+     "samples_per_s": 105.34299903201054
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.9974893487294514,
+     "val": 0.235,
+     "val_span_share": 0.288,
+     "epoch_train_s": 114.26998114585876,
+     "samples_per_s": 105.01445681243897
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 14.169204980134964,
+   "latency_ms_batch1": 39.97647762298584,
+   "eval_batch": 32
+  },
+  "docvqa__V1__s42": {
+   "variant": "V1",
+   "seed": 42,
+   "dataset": "docvqa",
+   "params_total": 233914624,
+   "params_trainable": 148115968,
+   "epochs_run": 3,
+   "best_val": 0.0821026204155867,
+   "select_metric": "anls",
+   "train_time_min": 15.855886816978455,
+   "time_per_epoch_s": 317.1177363395691,
+   "samples_per_s": 118.13687617264479,
+   "peak_mem_gb": 3.39180288,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 4.367207250812994,
+     "val": 0.0702229894815093,
+     "val_span_share": 0.0,
+     "epoch_train_s": 318.1985502243042,
+     "samples_per_s": 117.73466589835692
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.208220457435036,
+     "val": 0.08146492430109817,
+     "val_span_share": 0.0,
+     "epoch_train_s": 317.1488299369812,
+     "samples_per_s": 118.12435192475424
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.7772534813556105,
+     "val": 0.0821026204155867,
+     "val_span_share": 0.0,
+     "epoch_train_s": 316.0058288574219,
+     "samples_per_s": 118.55161069482318
+    }
+   ],
+   "memory_tokens": "576 + question",
+   "infer_ms_per_q_batch": 14.162419363856316,
+   "latency_ms_batch1": 37.9030704498291,
+   "eval_batch": 32
+  },
+  "docvqa__V2__s42": {
+   "variant": "V2",
+   "seed": 42,
+   "dataset": "docvqa",
+   "params_total": 148115970,
+   "params_trainable": 148115970,
+   "epochs_run": 3,
+   "best_val": 0.6575330407284041,
+   "select_metric": "anls",
+   "train_time_min": 36.00196462869644,
+   "time_per_epoch_s": 720.0392925739288,
+   "samples_per_s": 52.0291279503273,
+   "peak_mem_gb": 4.56550912,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.297435992043573,
+     "val": 0.6210945899020694,
+     "val_span_share": 0.844,
+     "epoch_train_s": 720.6974532604218,
+     "samples_per_s": 51.981590652940554
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.1322206328777122,
+     "val": 0.6529319380427981,
+     "val_span_share": 0.802,
+     "epoch_train_s": 719.5783004760742,
+     "samples_per_s": 52.062437090187984
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.2251763020522977,
+     "val": 0.6575330407284041,
+     "val_span_share": 0.7925,
+     "epoch_train_s": 719.8421239852905,
+     "samples_per_s": 52.043356107853356
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 9.321058169007301,
+   "latency_ms_batch1": 14.454364776611328,
+   "eval_batch": 32
+  },
+  "docvqa__V2__s43": {
+   "variant": "V2",
+   "seed": 43,
+   "dataset": "docvqa",
+   "params_total": 148115970,
+   "params_trainable": 148115970,
+   "epochs_run": 3,
+   "best_val": 0.6584510118479093,
+   "select_metric": "anls",
+   "train_time_min": 36.005351559321085,
+   "time_per_epoch_s": 720.1070311864218,
+   "samples_per_s": 52.024231957767945,
+   "peak_mem_gb": 4.56550912,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.284303417731217,
+     "val": 0.6072877213335082,
+     "val_span_share": 0.754,
+     "epoch_train_s": 719.4824192523956,
+     "samples_per_s": 52.06937514738344
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.139074582868271,
+     "val": 0.654692967994811,
+     "val_span_share": 0.7945,
+     "epoch_train_s": 720.2663443088531,
+     "samples_per_s": 52.012703767171594
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.2202584226238864,
+     "val": 0.6584510118479093,
+     "val_span_share": 0.7855,
+     "epoch_train_s": 720.5723299980164,
+     "samples_per_s": 51.990616958748795
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 9.47108119726181,
+   "latency_ms_batch1": 14.097332954406738,
+   "eval_batch": 32
+  },
+  "docvqa__V2__s44": {
+   "variant": "V2",
+   "seed": 44,
+   "dataset": "docvqa",
+   "params_total": 148115970,
+   "params_trainable": 148115970,
+   "epochs_run": 3,
+   "best_val": 0.6594985080715621,
+   "select_metric": "anls",
+   "train_time_min": 35.95515200694402,
+   "time_per_epoch_s": 719.1030401388804,
+   "samples_per_s": 52.096860264238614,
+   "peak_mem_gb": 4.56550912,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.273407173849135,
+     "val": 0.6182641092292144,
+     "val_span_share": 0.7375,
+     "epoch_train_s": 719.4878904819489,
+     "samples_per_s": 52.06897919422301
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.113301550249959,
+     "val": 0.648459568212063,
+     "val_span_share": 0.815,
+     "epoch_train_s": 719.239679813385,
+     "samples_per_s": 52.08694827532347
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.1963303917472037,
+     "val": 0.6594985080715621,
+     "val_span_share": 0.805,
+     "epoch_train_s": 718.5815501213074,
+     "samples_per_s": 52.13465332316935
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 8.579593151807785,
+   "latency_ms_batch1": 14.410257339477539,
+   "eval_batch": 32
+  },
+  "docvqa__V3__s42": {
+   "variant": "V3",
+   "seed": 42,
+   "dataset": "docvqa",
+   "params_total": 233916162,
+   "params_trainable": 148117506,
+   "epochs_run": 3,
+   "best_val": 0.6633929208447921,
+   "select_metric": "anls",
+   "train_time_min": 38.055234742164615,
+   "time_per_epoch_s": 761.1046948432922,
+   "samples_per_s": 49.22196214526614,
+   "peak_mem_gb": 4.922884608,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.441564284607103,
+     "val": 0.6253036207403121,
+     "val_span_share": 0.8465,
+     "epoch_train_s": 762.1948010921478,
+     "samples_per_s": 49.151476691154706
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.230093813645084,
+     "val": 0.6571817807157858,
+     "val_span_share": 0.775,
+     "epoch_train_s": 759.7534840106964,
+     "samples_per_s": 49.309415209568904
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.274673002794108,
+     "val": 0.6633929208447921,
+     "val_span_share": 0.809,
+     "epoch_train_s": 761.3657994270325,
+     "samples_per_s": 49.20499453507482
+    }
+   ],
+   "memory_tokens": 1088,
+   "infer_ms_per_q_batch": 19.00247298181057,
+   "latency_ms_batch1": 27.288317680358887,
+   "eval_batch": 32
+  },
+  "docvqa__V4__s42": {
+   "variant": "V4",
+   "seed": 42,
+   "dataset": "docvqa",
+   "params_total": 238174722,
+   "params_trainable": 152376066,
+   "epochs_run": 3,
+   "best_val": 0.6552420475032374,
+   "select_metric": "anls",
+   "train_time_min": 38.611541815598805,
+   "time_per_epoch_s": 772.2308363119761,
+   "samples_per_s": 48.516361441700155,
+   "peak_mem_gb": 5.034477056,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.529053509655402,
+     "val": 0.5865389232621767,
+     "val_span_share": 0.8115,
+     "epoch_train_s": 762.8275957107544,
+     "samples_per_s": 49.11070366442938
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.60872522216054,
+     "val": 0.6435469739871604,
+     "val_span_share": 0.7975,
+     "epoch_train_s": 777.8652284145355,
+     "samples_per_s": 48.16129919620913
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.4716091338269046,
+     "val": 0.6552420475032374,
+     "val_span_share": 0.8125,
+     "epoch_train_s": 775.9996848106384,
+     "samples_per_s": 48.277081464461965
+    }
+   ],
+   "memory_tokens": 1088,
+   "infer_ms_per_q_batch": 19.86359804868698,
+   "latency_ms_batch1": 28.481125831604004,
+   "eval_batch": 32
+  },
+  "docvqa__V4__s43": {
+   "variant": "V4",
+   "seed": 43,
+   "dataset": "docvqa",
+   "params_total": 238174722,
+   "params_trainable": 152376066,
+   "epochs_run": 3,
+   "best_val": 0.6491770181909724,
+   "select_metric": "anls",
+   "train_time_min": 38.852376286188765,
+   "time_per_epoch_s": 777.0475257237753,
+   "samples_per_s": 48.21202563362768,
+   "peak_mem_gb": 5.034477056,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.563468096120323,
+     "val": 0.554822782894311,
+     "val_span_share": 0.6935,
+     "epoch_train_s": 775.9900321960449,
+     "samples_per_s": 48.277681987718374
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.5612726733899898,
+     "val": 0.6491770181909724,
+     "val_span_share": 0.796,
+     "epoch_train_s": 777.4648141860962,
+     "samples_per_s": 48.18610349488144
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.4390194805519156,
+     "val": 0.6457260663561544,
+     "val_span_share": 0.8065,
+     "epoch_train_s": 777.6877307891846,
+     "samples_per_s": 48.17229141828324
+    }
+   ],
+   "memory_tokens": 1088,
+   "infer_ms_per_q_batch": 23.105325177311897,
+   "latency_ms_batch1": 28.630375862121582,
+   "eval_batch": 32
+  },
+  "docvqa__V4__s44": {
+   "variant": "V4",
+   "seed": 44,
+   "dataset": "docvqa",
+   "params_total": 238174722,
+   "params_trainable": 152376066,
+   "epochs_run": 3,
+   "best_val": 0.642346022500317,
+   "select_metric": "anls",
+   "train_time_min": 38.85551202694575,
+   "time_per_epoch_s": 777.110240538915,
+   "samples_per_s": 48.2081055620554,
+   "peak_mem_gb": 5.034477056,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.517537315151973,
+     "val": 0.5866695668715377,
+     "val_span_share": 0.7705,
+     "epoch_train_s": 776.6199111938477,
+     "samples_per_s": 48.23852628554237
+    },
+    {
+     "epoch": 2,
+     "train_loss": 3.5562459460797533,
+     "val": 0.6414750035100762,
+     "val_span_share": 0.842,
+     "epoch_train_s": 777.0058145523071,
+     "samples_per_s": 48.21456840909912
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.4246834867560096,
+     "val": 0.642346022500317,
+     "val_span_share": 0.809,
+     "epoch_train_s": 777.7049958705902,
+     "samples_per_s": 48.171221991524696
+    }
+   ],
+   "memory_tokens": 1088,
+   "infer_ms_per_q_batch": 23.179950192570686,
+   "latency_ms_batch1": 27.63807773590088,
+   "eval_batch": 32
+  },
+  "docvqa__V5-noL__s42": {
+   "variant": "V5-noL",
+   "seed": 42,
+   "dataset": "docvqa",
+   "params_total": 238641666,
+   "params_trainable": 152843010,
+   "epochs_run": 3,
+   "best_val": 0.670510475940661,
+   "select_metric": "anls",
+   "train_time_min": 38.08451124032339,
+   "time_per_epoch_s": 761.6902248064677,
+   "samples_per_s": 49.18404037211334,
+   "peak_mem_gb": 5.108076544,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.029468471210226,
+     "val": 0.6180839313815334,
+     "val_span_share": 0.8015,
+     "epoch_train_s": 761.4269545078278,
+     "samples_per_s": 49.20104256647361
+    },
+    {
+     "epoch": 2,
+     "train_loss": 2.893325111434777,
+     "val": 0.6616760014356604,
+     "val_span_share": 0.781,
+     "epoch_train_s": 761.9328207969666,
+     "samples_per_s": 49.16837676163424
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.0112586489300073,
+     "val": 0.670510475940661,
+     "val_span_share": 0.7925,
+     "epoch_train_s": 761.7108991146088,
+     "samples_per_s": 49.182701788232166
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 21.649543195962906,
+   "latency_ms_batch1": 28.078556060791016,
+   "eval_batch": 32
+  },
+  "docvqa__V5-noL__s43": {
+   "variant": "V5-noL",
+   "seed": 43,
+   "dataset": "docvqa",
+   "params_total": 238641666,
+   "params_trainable": 152843010,
+   "epochs_run": 3,
+   "best_val": 0.6673715767133267,
+   "select_metric": "anls",
+   "train_time_min": 38.08319626649221,
+   "time_per_epoch_s": 761.6639253298441,
+   "samples_per_s": 49.185755202145835,
+   "peak_mem_gb": 5.108076544,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.01161803828583,
+     "val": 0.607151010802226,
+     "val_span_share": 0.6545,
+     "epoch_train_s": 762.0696516036987,
+     "samples_per_s": 49.1595485021125
+    },
+    {
+     "epoch": 2,
+     "train_loss": 2.9091654164959624,
+     "val": 0.6553322919401018,
+     "val_span_share": 0.7635,
+     "epoch_train_s": 760.9777619838715,
+     "samples_per_s": 49.230085124082784
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.0105440783597404,
+     "val": 0.6673715767133267,
+     "val_span_share": 0.7865,
+     "epoch_train_s": 761.9443624019623,
+     "samples_per_s": 49.167631980242234
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 19.079439342021942,
+   "latency_ms_batch1": 28.24997901916504,
+   "eval_batch": 32
+  },
+  "docvqa__V5-noL__s44": {
+   "variant": "V5-noL",
+   "seed": 44,
+   "dataset": "docvqa",
+   "params_total": 238641666,
+   "params_trainable": 152843010,
+   "epochs_run": 3,
+   "best_val": 0.6540189839067916,
+   "select_metric": "anls",
+   "train_time_min": 38.117696348826094,
+   "time_per_epoch_s": 762.3539269765218,
+   "samples_per_s": 49.14121901705949,
+   "peak_mem_gb": 5.108076544,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.042712031382158,
+     "val": 0.6161775876390663,
+     "val_span_share": 0.715,
+     "epoch_train_s": 762.486034154892,
+     "samples_per_s": 49.13270318652123
+    },
+    {
+     "epoch": 2,
+     "train_loss": 2.90146529183234,
+     "val": 0.6463790531213465,
+     "val_span_share": 0.8135,
+     "epoch_train_s": 762.1574094295502,
+     "samples_per_s": 49.15388807679483
+    },
+    {
+     "epoch": 3,
+     "train_loss": 2.020133024806679,
+     "val": 0.6540189839067916,
+     "val_span_share": 0.796,
+     "epoch_train_s": 762.4183373451233,
+     "samples_per_s": 49.13706578786241
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 20.482046529650688,
+   "latency_ms_batch1": 28.424978256225586,
+   "eval_batch": 32
+  },
+  "docvqa__V5__s42": {
+   "variant": "V5",
+   "seed": 42,
+   "dataset": "docvqa",
+   "params_total": 241718274,
+   "params_trainable": 155919618,
+   "epochs_run": 3,
+   "best_val": 0.6640233264060637,
+   "select_metric": "anls",
+   "train_time_min": 38.541628595193224,
+   "time_per_epoch_s": 770.8325719038645,
+   "samples_per_s": 48.600790366218426,
+   "peak_mem_gb": 5.173197824,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.047001096394335,
+     "val": 0.6296450327307641,
+     "val_span_share": 0.801,
+     "epoch_train_s": 769.338262796402,
+     "samples_per_s": 48.69509526775509
+    },
+    {
+     "epoch": 2,
+     "train_loss": 2.8769409461533595,
+     "val": 0.6558687701054738,
+     "val_span_share": 0.769,
+     "epoch_train_s": 771.3740766048431,
+     "samples_per_s": 48.56657896113278
+    },
+    {
+     "epoch": 3,
+     "train_loss": 1.9686504032987064,
+     "val": 0.6640233264060637,
+     "val_span_share": 0.77,
+     "epoch_train_s": 771.7853763103485,
+     "samples_per_s": 48.540696869767416
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 19.756022840738297,
+   "latency_ms_batch1": 28.872251510620117,
+   "eval_batch": 32
+  },
+  "docvqa__V5__s43": {
+   "variant": "V5",
+   "seed": 43,
+   "dataset": "docvqa",
+   "params_total": 241718274,
+   "params_trainable": 155919618,
+   "epochs_run": 3,
+   "best_val": 0.6618967996540193,
+   "select_metric": "anls",
+   "train_time_min": 38.42042486667633,
+   "time_per_epoch_s": 768.4084973335266,
+   "samples_per_s": 48.754136144649486,
+   "peak_mem_gb": 5.173197824,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.025614269060277,
+     "val": 0.6101203581840577,
+     "val_span_share": 0.685,
+     "epoch_train_s": 770.0826284885406,
+     "samples_per_s": 48.648026346899314
+    },
+    {
+     "epoch": 2,
+     "train_loss": 2.905434556020622,
+     "val": 0.6565881818961452,
+     "val_span_share": 0.774,
+     "epoch_train_s": 767.8657820224762,
+     "samples_per_s": 48.78847433639571
+    },
+    {
+     "epoch": 3,
+     "train_loss": 1.9830873922331322,
+     "val": 0.6618967996540193,
+     "val_span_share": 0.7805,
+     "epoch_train_s": 767.277081489563,
+     "samples_per_s": 48.825907750653435
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 20.102782174944878,
+   "latency_ms_batch1": 33.56754779815674,
+   "eval_batch": 32
+  },
+  "docvqa__V5__s44": {
+   "variant": "V5",
+   "seed": 44,
+   "dataset": "docvqa",
+   "params_total": 241718274,
+   "params_trainable": 155919618,
+   "epochs_run": 3,
+   "best_val": 0.6651970524470714,
+   "select_metric": "anls",
+   "train_time_min": 38.46662708918254,
+   "time_per_epoch_s": 769.3325417836508,
+   "samples_per_s": 48.69559596184903,
+   "peak_mem_gb": 5.173197824,
+   "n_train": 37463,
+   "n_val": 2000,
+   "micro_batch": 8,
+   "accum_steps": 4,
+   "grad_ckpt": false,
+   "gpu": "Tesla T4",
+   "sessions": 1,
+   "history": [
+    {
+     "epoch": 1,
+     "train_loss": 6.003465583837111,
+     "val": 0.6168357795368518,
+     "val_span_share": 0.723,
+     "epoch_train_s": 770.9915912151337,
+     "samples_per_s": 48.59067261804482
+    },
+    {
+     "epoch": 2,
+     "train_loss": 2.86527907927271,
+     "val": 0.6651970524470714,
+     "val_span_share": 0.8225,
+     "epoch_train_s": 767.8225934505463,
+     "samples_per_s": 48.791218596008804
+    },
+    {
+     "epoch": 3,
+     "train_loss": 1.963583845423247,
+     "val": 0.6645023849356554,
+     "val_span_share": 0.79,
+     "epoch_train_s": 769.1834406852722,
+     "samples_per_s": 48.70489667149346
+    }
+   ],
+   "memory_tokens": 512,
+   "infer_ms_per_q_batch": 18.69487762451172,
+   "latency_ms_batch1": 28.250575065612793,
+   "eval_batch": 32
+  }
+ },
+ "eval_sets": {
+  "DocVQA": {
+   "questions": 5349,
+   "metric": "anls",
+   "note": "5349 SP-DocVQA official-validation questions; Microsoft-Read OCR"
+  },
+  "DocVQA (Tesseract OCR)": {
+   "questions": 300,
+   "metric": "anls",
+   "note": "first 300 DocVQA test questions re-OCR'd with Tesseract"
+  },
+  "InfographicVQA": {
+   "questions": 1000,
+   "metric": "anls",
+   "note": "1000 validation questions; OCR {'tesseract': 1000}"
+  },
+  "ChartQA": {
+   "questions": 2500,
+   "metric": "ra",
+   "note": "2500 test questions (human + augmented); OCR Tesseract"
+  },
+  "DUDE": {
+   "questions": 100,
+   "metric": "anls",
+   "note": "100 questions, 276 pages (first 4 per document); OCR Tesseract"
+  }
+ },
+ "dataset_stats": [
+  {
+   "split": "train",
+   "questions": 37463,
+   "pages": 9663,
+   "avg OCR words": 199.7,
+   "avg tokens (<=512)": 318.9,
+   "% truncated at 512": 14.6,
+   "% answer is an OCR span": 84.1,
+   "% span inside 512-token window": 82.0
+  },
+  {
+   "split": "val",
+   "questions": 2000,
+   "pages": 531,
+   "avg OCR words": 185.7,
+   "avg tokens (<=512)": 283.9,
+   "% truncated at 512": 13.6,
+   "% answer is an OCR span": 79.2,
+   "% span inside 512-token window": 77.0
+  },
+  {
+   "split": "test",
+   "questions": 5349,
+   "pages": 1286,
+   "avg OCR words": 211.2,
+   "avg tokens (<=512)": 310.0,
+   "% truncated at 512": 22.8,
+   "% answer is an OCR span": 82.6,
+   "% span inside 512-token window": 78.4
+  }
+ ],
+ "tables": {
+  "e3_docvqa_ablation": [
+   {
+    "Variant": "V1",
+    "Inputs": "Image (+ question)",
+    "Fusion": "none (ViT -> answer head)",
+    "Test ANLS (%) [95% CI], seed 42": "7.76 [7.13, 8.41]",
+    "Seeds": 1,
+    "Mean \u00b1 std over seeds (%)": "-",
+    "Val ANLS (%)": 8.21,
+    "BLEU-4": 4.13,
+    "Span answers (%)": 0.0,
+    "Gap to V4 (pts)": -44.66,
+    "N": 5349
+   },
+   {
+    "Variant": "V2",
+    "Inputs": "OCR text",
+    "Fusion": "none (BERT -> answer head)",
+    "Test ANLS (%) [95% CI], seed 42": "53.56 [52.29, 54.82]",
+    "Seeds": 3,
+    "Mean \u00b1 std over seeds (%)": "53.19 \u00b1 0.33",
+    "Val ANLS (%)": 65.75,
+    "BLEU-4": 43.46,
+    "Span answers (%)": 77.7,
+    "Gap to V4 (pts)": 1.13,
+    "N": 5349
+   },
+   {
+    "Variant": "V3",
+    "Inputs": "Image + OCR",
+    "Fusion": "static concatenation",
+    "Test ANLS (%) [95% CI], seed 42": "53.29 [52.03, 54.57]",
+    "Seeds": 1,
+    "Mean \u00b1 std over seeds (%)": "-",
+    "Val ANLS (%)": 66.34,
+    "BLEU-4": 43.53,
+    "Span answers (%)": 77.1,
+    "Gap to V4 (pts)": 0.87,
+    "N": 5349
+   },
+   {
+    "Variant": "V4",
+    "Inputs": "Image + OCR + layout",
+    "Fusion": "static concatenation",
+    "Test ANLS (%) [95% CI], seed 42": "52.42 [51.16, 53.71]",
+    "Seeds": 3,
+    "Mean \u00b1 std over seeds (%)": "51.77 \u00b1 1.07",
+    "Val ANLS (%)": 65.52,
+    "BLEU-4": 41.14,
+    "Span answers (%)": 78.8,
+    "Gap to V4 (pts)": 0.0,
+    "N": 5349
+   },
+   {
+    "Variant": "V5-noL",
+    "Inputs": "Image + OCR",
+    "Fusion": "cross-attention, query without layout (ablation)",
+    "Test ANLS (%) [95% CI], seed 42": "53.80 [52.54, 55.06]",
+    "Seeds": 3,
+    "Mean \u00b1 std over seeds (%)": "53.49 \u00b1 0.27",
+    "Val ANLS (%)": 67.05,
+    "BLEU-4": 43.95,
+    "Span answers (%)": 76.3,
+    "Gap to V4 (pts)": 1.38,
+    "N": 5349
+   },
+   {
+    "Variant": "V5",
+    "Inputs": "Image + OCR + layout",
+    "Fusion": "layout-guided cross-attention (Eq. 1)",
+    "Test ANLS (%) [95% CI], seed 42": "53.23 [51.96, 54.52]",
+    "Seeds": 3,
+    "Mean \u00b1 std over seeds (%)": "52.97 \u00b1 0.33",
+    "Val ANLS (%)": 66.4,
+    "BLEU-4": 42.28,
+    "Span answers (%)": 75.1,
+    "Gap to V4 (pts)": 0.8,
+    "N": 5349
+   }
+  ],
+  "e3_significance": [
+   {
+    "Comparison": "V5 - V4",
+    "What it tests": "proposed fusion vs concatenation, identical inputs (headline)",
+    "Seeds": "42 only",
+    "A (%)": 53.23,
+    "B (%)": 52.42,
+    "Gap (pts) [95% CI]": "+0.80 [+0.02, +1.58]",
+    "Relative (%)": 1.5,
+    "p (two-sided)": 0.045,
+    "N": 5349,
+    "p (Holm, this table)": 0.225,
+    "Significant (Holm, 0.05)": false
+   },
+   {
+    "Comparison": "V5 - V4",
+    "What it tests": "proposed fusion vs concatenation, identical inputs (headline)",
+    "Seeds": 3,
+    "A (%)": 52.97,
+    "B (%)": 51.77,
+    "Gap (pts) [95% CI]": "+1.20 [+0.71, +1.69]",
+    "Relative (%)": 2.3,
+    "p (two-sided)": 0.0002,
+    "N": 5349,
+    "p (Holm, this table)": 0.0022,
+    "Significant (Holm, 0.05)": true
+   },
+   {
+    "Comparison": "V5 - V2",
+    "What it tests": "proposed vs strongest single modality",
+    "Seeds": "42 only",
+    "A (%)": 53.23,
+    "B (%)": 53.56,
+    "Gap (pts) [95% CI]": "-0.33 [-1.13, +0.47]",
+    "Relative (%)": -0.6,
+    "p (two-sided)": 0.4006,
+    "N": 5349,
+    "p (Holm, this table)": 1.0,
+    "Significant (Holm, 0.05)": false
+   },
+   {
+    "Comparison": "V5 - V2",
+    "What it tests": "proposed vs strongest single modality",
+    "Seeds": 3,
+    "A (%)": 52.97,
+    "B (%)": 53.19,
+    "Gap (pts) [95% CI]": "-0.22 [-0.71, +0.28]",
+    "Relative (%)": -0.4,
+    "p (two-sided)": 0.3862,
+    "N": 5349,
+    "p (Holm, this table)": 1.0,
+    "Significant (Holm, 0.05)": false
+   },
+   {
+    "Comparison": "V5 - V5-noL",
+    "What it tests": "effect of layout in the query (layout guidance)",
+    "Seeds": "42 only",
+    "A (%)": 53.23,
+    "B (%)": 53.8,
+    "Gap (pts) [95% CI]": "-0.57 [-1.32, +0.20]",
+    "Relative (%)": -1.1,
+    "p (two-sided)": 0.1446,
+    "N": 5349,
+    "p (Holm, this table)": 0.5783,
+    "Significant (Holm, 0.05)": false
+   },
+   {
+    "Comparison": "V5 - V5-noL",
+    "What it tests": "effect of layout in the query (layout guidance)",
+    "Seeds": 3,
+    "A (%)": 52.97,
+    "B (%)": 53.49,
+    "Gap (pts) [95% CI]": "-0.52 [-0.96, -0.07]",
+    "Relative (%)": -1.0,
+    "p (two-sided)": 0.0252,
+    "N": 5349,
+    "p (Holm, this table)": 0.1764,
+    "Significant (Holm, 0.05)": false
+   },
+   {
+    "Comparison": "V5-noL - V4",
+    "What it tests": "cross-attention vs concatenation, without layout in the fusion",
+    "Seeds": "42 only",
+    "A (%)": 53.8,
+    "B (%)": 52.42,
+    "Gap (pts) [95% CI]": "+1.38 [+0.56, +2.17]",
+    "Relative (%)": 2.6,
+    "p (two-sided)": 0.0014,
+    "N": 5349,
+    "p (Holm, this table)": 0.0112,
+    "Significant (Holm, 0.05)": true
+   },
+   {
+    "Comparison": "V5-noL - V4",
+    "What it tests": "cross-attention vs concatenation, without layout in the fusion",
+    "Seeds": 3,
+    "A (%)": 53.49,
+    "B (%)": 51.77,
+    "Gap (pts) [95% CI]": "+1.72 [+1.22, +2.22]",
+    "Relative (%)": 3.3,
+    "p (two-sided)": 0.0002,
+    "N": 5349,
+    "p (Holm, this table)": 0.0022,
+    "Significant (Holm, 0.05)": true
+   },
+   {
+    "Comparison": "V4 - V3",
+    "What it tests": "adding layout to concatenation",
+    "Seeds": "42 only",
+    "A (%)": 52.42,
+    "B (%)": 53.29,
+    "Gap (pts) [95% CI]": "-0.87 [-1.69, -0.06]",
+    "Relative (%)": -1.6,
+    "p (two-sided)": 0.0344,
+    "N": 5349,
+    "p (Holm, this table)": 0.2064,
+    "Significant (Holm, 0.05)": false
+   },
+   {
+    "Comparison": "V3 - V2",
+    "What it tests": "adding the image by concatenation",
+    "Seeds": "42 only",
+    "A (%)": 53.29,
+    "B (%)": 53.56,
+    "Gap (pts) [95% CI]": "-0.26 [-1.02, +0.48]",
+    "Relative (%)": -0.5,
+    "p (two-sided)": 0.4938,
+    "N": 5349,
+    "p (Holm, this table)": 1.0,
+    "Significant (Holm, 0.05)": false
+   },
+   {
+    "Comparison": "V3 - V1",
+    "What it tests": "adding OCR to the image",
+    "Seeds": "42 only",
+    "A (%)": 53.29,
+    "B (%)": 7.76,
+    "Gap (pts) [95% CI]": "+45.53 [+44.21, +46.87]",
+    "Relative (%)": 587.0,
+    "p (two-sided)": 0.0002,
+    "N": 5349,
+    "p (Holm, this table)": 0.0022,
+    "Significant (Holm, 0.05)": true
+   }
+  ],
+  "e3_v5_v4_per_seed": [
+   {
+    "Seed": 42,
+    "V4 (%)": 52.42,
+    "V5 (%)": 53.23,
+    "Gap (pts) [95% CI]": "+0.80 [+0.02, +1.58]",
+    "p (two-sided)": 0.045
+   },
+   {
+    "Seed": 43,
+    "V4 (%)": 50.54,
+    "V5 (%)": 53.09,
+    "Gap (pts) [95% CI]": "+2.55 [+1.74, +3.37]",
+    "p (two-sided)": 0.0002
+   },
+   {
+    "Seed": 44,
+    "V4 (%)": 52.35,
+    "V5 (%)": 52.61,
+    "Gap (pts) [95% CI]": "+0.26 [-0.55, +1.06]",
+    "p (two-sided)": 0.5361
+   }
+  ],
+  "rq2_docvqa_by_qtype": [
+   {
+    "Question type": "unknown",
+    "N": 5349,
+    "V4 (%)": 51.77,
+    "V5 (%)": 52.97,
+    "Gap (pts) [95% CI]": "+1.20 [+0.71, +1.69]",
+    "Relative (%)": 2.3,
+    "p (two-sided)": 0.0002,
+    "p (Holm)": 0.0002
+   }
+  ],
+  "rq2_docvqa_by_density": [
+   {
+    "Text density (tokens per page, quartile)": "Q1 (sparsest)",
+    "Token range": "26-175",
+    "N": 1339,
+    "V4 (%)": 52.59,
+    "V5 (%)": 53.87,
+    "Gap (pts) [95% CI]": "+1.28 [+0.23, +2.32]",
+    "p (two-sided)": 0.0164,
+    "p (Holm)": 0.0468
+   },
+   {
+    "Text density (tokens per page, quartile)": "Q2",
+    "Token range": "176-294",
+    "N": 1339,
+    "V4 (%)": 56.46,
+    "V5 (%)": 57.69,
+    "Gap (pts) [95% CI]": "+1.24 [+0.22, +2.24]",
+    "p (two-sided)": 0.0156,
+    "p (Holm)": 0.0468
+   },
+   {
+    "Text density (tokens per page, quartile)": "Q3",
+    "Token range": "295-466",
+    "N": 1337,
+    "V4 (%)": 55.7,
+    "V5 (%)": 56.36,
+    "Gap (pts) [95% CI]": "+0.66 [-0.29, +1.61]",
+    "p (two-sided)": 0.1674,
+    "p (Holm)": 0.1674
+   },
+   {
+    "Text density (tokens per page, quartile)": "Q4 (densest)",
+    "Token range": "467-512",
+    "N": 1334,
+    "V4 (%)": 42.31,
+    "V5 (%)": 43.94,
+    "Gap (pts) [95% CI]": "+1.64 [+0.66, +2.62]",
+    "p (two-sided)": 0.0014,
+    "p (Holm)": 0.0056
+   }
+  ],
+  "e4_all_variants": [
+   {
+    "Variant": "V1",
+    "DocVQA (ANLS)": "7.76 [7.13, 8.41]",
+    "DocVQA (Tesseract OCR) (ANLS)": "7.18 [4.57, 10.00]",
+    "InfographicVQA (ANLS)": "3.87 [2.79, 4.97]",
+    "ChartQA (RA)": "6.80 [5.84, 7.80]",
+    "DUDE (ANLS)": "5.79 [2.00, 10.43]"
+   },
+   {
+    "Variant": "V2",
+    "DocVQA (ANLS)": "53.56 [52.29, 54.82]",
+    "DocVQA (Tesseract OCR) (ANLS)": "32.12 [27.06, 37.12]",
+    "InfographicVQA (ANLS)": "9.86 [8.17, 11.56]",
+    "ChartQA (RA)": "11.88 [10.64, 13.16]",
+    "DUDE (ANLS)": "15.47 [9.32, 22.29]"
+   },
+   {
+    "Variant": "V3",
+    "DocVQA (ANLS)": "53.29 [52.03, 54.57]",
+    "DocVQA (Tesseract OCR) (ANLS)": "29.79 [24.82, 34.68]",
+    "InfographicVQA (ANLS)": "10.38 [8.68, 12.17]",
+    "ChartQA (RA)": "12.32 [11.08, 13.60]",
+    "DUDE (ANLS)": "16.34 [9.76, 23.43]"
+   },
+   {
+    "Variant": "V4",
+    "DocVQA (ANLS)": "52.42 [51.16, 53.71]",
+    "DocVQA (Tesseract OCR) (ANLS)": "30.24 [25.34, 35.11]",
+    "InfographicVQA (ANLS)": "9.67 [8.01, 11.34]",
+    "ChartQA (RA)": "12.12 [10.88, 13.40]",
+    "DUDE (ANLS)": "11.28 [5.63, 17.64]"
+   },
+   {
+    "Variant": "V5-noL",
+    "DocVQA (ANLS)": "53.80 [52.54, 55.06]",
+    "DocVQA (Tesseract OCR) (ANLS)": "30.86 [25.91, 35.79]",
+    "InfographicVQA (ANLS)": "10.25 [8.54, 11.97]",
+    "ChartQA (RA)": "11.96 [10.72, 13.28]",
+    "DUDE (ANLS)": "21.89 [14.43, 29.71]"
+   },
+   {
+    "Variant": "V5",
+    "DocVQA (ANLS)": "53.23 [51.96, 54.52]",
+    "DocVQA (Tesseract OCR) (ANLS)": "30.48 [25.49, 35.41]",
+    "InfographicVQA (ANLS)": "10.58 [8.89, 12.28]",
+    "ChartQA (RA)": "12.28 [11.04, 13.60]",
+    "DUDE (ANLS)": "16.83 [10.25, 24.06]"
+   }
+  ],
+  "e4_v5_vs_v4": [
+   {
+    "Dataset": "DocVQA",
+    "Metric": "ANLS",
+    "N": 5349,
+    "Seeds": 3,
+    "V4 (%)": 51.77,
+    "V5 (%)": 52.97,
+    "Gap (pts) [95% CI]": "+1.20 [+0.71, +1.69]",
+    "Relative (%)": 2.3,
+    "p (two-sided)": 0.0002,
+    "p (Holm across datasets)": 0.001
+   },
+   {
+    "Dataset": "DocVQA (Tesseract OCR)",
+    "Metric": "ANLS",
+    "N": 300,
+    "Seeds": 3,
+    "V4 (%)": 29.35,
+    "V5 (%)": 32.15,
+    "Gap (pts) [95% CI]": "+2.80 [+0.96, +4.68]",
+    "Relative (%)": 9.5,
+    "p (two-sided)": 0.0026,
+    "p (Holm across datasets)": 0.0104
+   },
+   {
+    "Dataset": "InfographicVQA",
+    "Metric": "ANLS",
+    "N": 1000,
+    "Seeds": 3,
+    "V4 (%)": 9.71,
+    "V5 (%)": 10.56,
+    "Gap (pts) [95% CI]": "+0.85 [+0.01, +1.70]",
+    "Relative (%)": 8.7,
+    "p (two-sided)": 0.0468,
+    "p (Holm across datasets)": 0.1404
+   },
+   {
+    "Dataset": "ChartQA",
+    "Metric": "RA",
+    "N": 2500,
+    "Seeds": 3,
+    "V4 (%)": 12.28,
+    "V5 (%)": 11.84,
+    "Gap (pts) [95% CI]": "-0.44 [-1.08, +0.19]",
+    "Relative (%)": -3.6,
+    "p (two-sided)": 0.177,
+    "p (Holm across datasets)": 0.177
+   },
+   {
+    "Dataset": "DUDE",
+    "Metric": "ANLS",
+    "N": 100,
+    "Seeds": 3,
+    "V4 (%)": 14.45,
+    "V5 (%)": 17.51,
+    "Gap (pts) [95% CI]": "+3.05 [-0.30, +6.66]",
+    "Relative (%)": 21.1,
+    "p (two-sided)": 0.0742,
+    "p (Holm across datasets)": 0.1484
+   }
+  ],
+  "e4_v5_vs_v2": [
+   {
+    "Dataset": "DocVQA",
+    "Metric": "ANLS",
+    "N": 5349,
+    "Seeds": 3,
+    "V2 (%)": 53.19,
+    "V5 (%)": 52.97,
+    "Gap (pts) [95% CI]": "-0.22 [-0.71, +0.28]",
+    "Relative (%)": -0.4,
+    "p (two-sided)": 0.3862,
+    "p (Holm across datasets)": 1.0
+   },
+   {
+    "Dataset": "DocVQA (Tesseract OCR)",
+    "Metric": "ANLS",
+    "N": 300,
+    "Seeds": 3,
+    "V2 (%)": 31.04,
+    "V5 (%)": 32.15,
+    "Gap (pts) [95% CI]": "+1.11 [-0.52, +2.71]",
+    "Relative (%)": 3.6,
+    "p (two-sided)": 0.1862,
+    "p (Holm across datasets)": 0.9309
+   },
+   {
+    "Dataset": "InfographicVQA",
+    "Metric": "ANLS",
+    "N": 1000,
+    "Seeds": 3,
+    "V2 (%)": 10.37,
+    "V5 (%)": 10.56,
+    "Gap (pts) [95% CI]": "+0.19 [-0.70, +1.08]",
+    "Relative (%)": 1.9,
+    "p (two-sided)": 0.6683,
+    "p (Holm across datasets)": 1.0
+   },
+   {
+    "Dataset": "ChartQA",
+    "Metric": "RA",
+    "N": 2500,
+    "Seeds": 3,
+    "V2 (%)": 12.2,
+    "V5 (%)": 11.84,
+    "Gap (pts) [95% CI]": "-0.36 [-0.96, +0.24]",
+    "Relative (%)": -3.0,
+    "p (two-sided)": 0.2424,
+    "p (Holm across datasets)": 0.9695
+   },
+   {
+    "Dataset": "DUDE",
+    "Metric": "ANLS",
+    "N": 100,
+    "Seeds": 3,
+    "V2 (%)": 16.7,
+    "V5 (%)": 17.51,
+    "Gap (pts) [95% CI]": "+0.81 [-2.42, +4.14]",
+    "Relative (%)": 4.9,
+    "p (two-sided)": 0.6167,
+    "p (Holm across datasets)": 1.0
+   }
+  ],
+  "e4_ocr_control": [
+   {
+    "Variant": "V1",
+    "N": 300,
+    "ANLS, Microsoft OCR (%)": 7.0,
+    "ANLS, Tesseract (%)": 7.18,
+    "Change (pts)": 0.19
+   },
+   {
+    "Variant": "V2",
+    "N": 300,
+    "ANLS, Microsoft OCR (%)": 48.1,
+    "ANLS, Tesseract (%)": 32.12,
+    "Change (pts)": -15.98
+   },
+   {
+    "Variant": "V3",
+    "N": 300,
+    "ANLS, Microsoft OCR (%)": 46.98,
+    "ANLS, Tesseract (%)": 29.79,
+    "Change (pts)": -17.19
+   },
+   {
+    "Variant": "V4",
+    "N": 300,
+    "ANLS, Microsoft OCR (%)": 46.48,
+    "ANLS, Tesseract (%)": 30.24,
+    "Change (pts)": -16.24
+   },
+   {
+    "Variant": "V5-noL",
+    "N": 300,
+    "ANLS, Microsoft OCR (%)": 47.02,
+    "ANLS, Tesseract (%)": 30.86,
+    "Change (pts)": -16.16
+   },
+   {
+    "Variant": "V5",
+    "N": 300,
+    "ANLS, Microsoft OCR (%)": 47.09,
+    "ANLS, Tesseract (%)": 30.48,
+    "Change (pts)": -16.6
+   }
+  ],
+  "e4_groups_InfographicVQA": [
+   {
+    "Group": "multi-span (ANLSL)",
+    "N": 56,
+    "V1": 0.0,
+    "V2": 0.9,
+    "V3": 1.1,
+    "V4": 0.9,
+    "V5-noL": 0.9,
+    "V5": 0.9
+   },
+   {
+    "Group": "non-extractive",
+    "N": 212,
+    "V1": 8.8,
+    "V2": 8.0,
+    "V3": 9.7,
+    "V4": 9.4,
+    "V5-noL": 6.9,
+    "V5": 6.8
+   },
+   {
+    "Group": "question span",
+    "N": 33,
+    "V1": 3.0,
+    "V2": 12.9,
+    "V3": 2.4,
+    "V4": 5.5,
+    "V5-noL": 12.1,
+    "V5": 12.3
+   },
+   {
+    "Group": "single span",
+    "N": 699,
+    "V1": 2.7,
+    "V2": 11.0,
+    "V3": 11.7,
+    "V4": 10.7,
+    "V5-noL": 11.9,
+    "V5": 12.4
+   }
+  ],
+  "e4_groups_ChartQA": [
+   {
+    "Group": "human",
+    "N": 1250,
+    "V1": 9.6,
+    "V2": 9.8,
+    "V3": 9.4,
+    "V4": 9.9,
+    "V5-noL": 9.4,
+    "V5": 10.0
+   },
+   {
+    "Group": "machine",
+    "N": 1250,
+    "V1": 4.0,
+    "V2": 13.9,
+    "V3": 15.2,
+    "V4": 14.3,
+    "V5-noL": 14.5,
+    "V5": 14.6
+   }
+  ],
+  "e2_in_domain": [
+   {
+    "Dataset": "ChartQA",
+    "Variant": "V2",
+    "RA (%) [95% CI]": "18.60 [17.08, 20.16]",
+    "ANLS (%) [95% CI]": "14.95 [13.66, 16.28]",
+    "BLEU-4": 4.15,
+    "Zero-shot from DocVQA (%)": 11.88,
+    "Epochs": 3,
+    "N train": 12000,
+    "N test": 2500
+   },
+   {
+    "Dataset": "ChartQA",
+    "Variant": "V4",
+    "RA (%) [95% CI]": "18.44 [16.96, 19.96]",
+    "ANLS (%) [95% CI]": "15.73 [14.41, 17.09]",
+    "BLEU-4": 4.91,
+    "Zero-shot from DocVQA (%)": 12.12,
+    "Epochs": 3,
+    "N train": 12000,
+    "N test": 2500
+   },
+   {
+    "Dataset": "ChartQA",
+    "Variant": "V5",
+    "RA (%) [95% CI]": "23.36 [21.72, 25.08]",
+    "ANLS (%) [95% CI]": "19.96 [18.51, 21.48]",
+    "BLEU-4": 3.5,
+    "Zero-shot from DocVQA (%)": 12.28,
+    "Epochs": 3,
+    "N train": 12000,
+    "N test": 2500
+   }
+  ],
+  "e2_significance": [
+   {
+    "Dataset": "ChartQA",
+    "Comparison": "V5 - V4",
+    "Metric": "RA",
+    "Gap (pts) [95% CI]": "+4.92 [+3.60, +6.24]",
+    "p (two-sided)": 0.0002,
+    "N": 2500
+   },
+   {
+    "Dataset": "ChartQA",
+    "Comparison": "V5 - V4",
+    "Metric": "ANLS",
+    "Gap (pts) [95% CI]": "+4.23 [+3.04, +5.40]",
+    "p (two-sided)": 0.0002,
+    "N": 2500
+   },
+   {
+    "Dataset": "ChartQA",
+    "Comparison": "V5 - V2",
+    "Metric": "RA",
+    "Gap (pts) [95% CI]": "+4.76 [+3.28, +6.24]",
+    "p (two-sided)": 0.0002,
+    "N": 2500
+   },
+   {
+    "Dataset": "ChartQA",
+    "Comparison": "V5 - V2",
+    "Metric": "ANLS",
+    "Gap (pts) [95% CI]": "+5.02 [+3.65, +6.37]",
+    "p (two-sided)": 0.0002,
+    "N": 2500
+   },
+   {
+    "Dataset": "ChartQA",
+    "Comparison": "V4 - V2",
+    "Metric": "RA",
+    "Gap (pts) [95% CI]": "-0.16 [-1.56, +1.24]",
+    "p (two-sided)": 0.8281,
+    "N": 2500
+   },
+   {
+    "Dataset": "ChartQA",
+    "Comparison": "V4 - V2",
+    "Metric": "ANLS",
+    "Gap (pts) [95% CI]": "+0.78 [-0.51, +2.08]",
+    "p (two-sided)": 0.2402,
+    "N": 2500
+   }
+  ],
+  "e6_cost": [
+   {
+    "Variant": "V1",
+    "Params (M)": 233.91,
+    "Trainable (M)": 148.12,
+    "Memory tokens": "576 + question",
+    "ViT": "frozen (cached)",
+    "Train samples/s": 118.1,
+    "Time/epoch (min)": 5.3,
+    "Train time (min)": 15.9,
+    "Epochs run": 3,
+    "Peak GPU mem (GB)": 3.39,
+    "GPU ms/question (batch 32)": 14.2,
+    "GPU latency, batch 1 (ms)": 37.9,
+    "DocVQA test ANLS (%)": 7.76,
+    "Hardware": "Tesla T4",
+    "CPU ms/question (2 threads)": 1530
+   },
+   {
+    "Variant": "V2",
+    "Params (M)": 148.12,
+    "Trainable (M)": 148.12,
+    "Memory tokens": 512,
+    "ViT": "frozen (cached)",
+    "Train samples/s": 52.0,
+    "Time/epoch (min)": 12.0,
+    "Train time (min)": 36.0,
+    "Epochs run": 3,
+    "Peak GPU mem (GB)": 4.57,
+    "GPU ms/question (batch 32)": 9.3,
+    "GPU latency, batch 1 (ms)": 14.5,
+    "DocVQA test ANLS (%)": 53.56,
+    "Hardware": "Tesla T4",
+    "CPU ms/question (2 threads)": 578
+   },
+   {
+    "Variant": "V3",
+    "Params (M)": 233.92,
+    "Trainable (M)": 148.12,
+    "Memory tokens": 1088,
+    "ViT": "frozen (cached)",
+    "Train samples/s": 49.2,
+    "Time/epoch (min)": 12.7,
+    "Train time (min)": 38.1,
+    "Epochs run": 3,
+    "Peak GPU mem (GB)": 4.92,
+    "GPU ms/question (batch 32)": 19.0,
+    "GPU latency, batch 1 (ms)": 27.3,
+    "DocVQA test ANLS (%)": 53.29,
+    "Hardware": "Tesla T4",
+    "CPU ms/question (2 threads)": 1811
+   },
+   {
+    "Variant": "V4",
+    "Params (M)": 238.17,
+    "Trainable (M)": 152.38,
+    "Memory tokens": 1088,
+    "ViT": "frozen (cached)",
+    "Train samples/s": 48.5,
+    "Time/epoch (min)": 12.9,
+    "Train time (min)": 38.6,
+    "Epochs run": 3,
+    "Peak GPU mem (GB)": 5.03,
+    "GPU ms/question (batch 32)": 19.9,
+    "GPU latency, batch 1 (ms)": 28.5,
+    "DocVQA test ANLS (%)": 52.42,
+    "Hardware": "Tesla T4",
+    "CPU ms/question (2 threads)": 1834
+   },
+   {
+    "Variant": "V5-noL",
+    "Params (M)": 238.64,
+    "Trainable (M)": 152.84,
+    "Memory tokens": 512,
+    "ViT": "frozen (cached)",
+    "Train samples/s": 49.2,
+    "Time/epoch (min)": 12.7,
+    "Train time (min)": 38.1,
+    "Epochs run": 3,
+    "Peak GPU mem (GB)": 5.11,
+    "GPU ms/question (batch 32)": 21.6,
+    "GPU latency, batch 1 (ms)": 28.1,
+    "DocVQA test ANLS (%)": 53.8,
+    "Hardware": "Tesla T4",
+    "CPU ms/question (2 threads)": 1675
+   },
+   {
+    "Variant": "V5",
+    "Params (M)": 241.72,
+    "Trainable (M)": 155.92,
+    "Memory tokens": 512,
+    "ViT": "frozen (cached)",
+    "Train samples/s": 48.6,
+    "Time/epoch (min)": 12.8,
+    "Train time (min)": 38.5,
+    "Epochs run": 3,
+    "Peak GPU mem (GB)": 5.17,
+    "GPU ms/question (batch 32)": 19.8,
+    "GPU latency, batch 1 (ms)": 28.9,
+    "DocVQA test ANLS (%)": 53.23,
+    "Hardware": "Tesla T4",
+    "CPU ms/question (2 threads)": 1699
+   }
+  ],
+  "e5_error_categories": [
+   {
+    "Error category": "empty prediction",
+    "V1": 1,
+    "V2": 1,
+    "V3": 0,
+    "V4": 0,
+    "V5-noL": 0,
+    "V5": 2
+   },
+   {
+    "Error category": "wrong numeric field (TOTAL/SUBTOTAL-type)",
+    "V1": 205,
+    "V2": 364,
+    "V3": 358,
+    "V4": 366,
+    "V5-noL": 372,
+    "V5": 371
+   },
+   {
+    "Error category": "wrong text span",
+    "V1": 172,
+    "V2": 1195,
+    "V3": 1162,
+    "V4": 1171,
+    "V5-noL": 1203,
+    "V5": 1182
+   },
+   {
+    "Error category": "answer not an OCR span",
+    "V1": 758,
+    "V2": 201,
+    "V3": 228,
+    "V4": 247,
+    "V5-noL": 203,
+    "V5": 217
+   },
+   {
+    "Error category": "generation error (text not on page)",
+    "V1": 3679,
+    "V2": 522,
+    "V3": 550,
+    "V4": 570,
+    "V5-noL": 491,
+    "V5": 532
+   },
+   {
+    "Error category": "total wrong (ANLS < 0.5)",
+    "V1": 4815,
+    "V2": 2283,
+    "V3": 2298,
+    "V4": 2354,
+    "V5-noL": 2269,
+    "V5": 2304
+   }
+  ],
+  "e5_answer_sources": [
+   {
+    "Variant": "V1",
+    "Span answers (%)": 0.0,
+    "ANLS of span answers (%)": NaN,
+    "ANLS of decoder answers (%)": 7.8
+   },
+   {
+    "Variant": "V2",
+    "Span answers (%)": 77.7,
+    "ANLS of span answers (%)": 62.1,
+    "ANLS of decoder answers (%)": 23.6
+   },
+   {
+    "Variant": "V3",
+    "Span answers (%)": 77.1,
+    "ANLS of span answers (%)": 63.0,
+    "ANLS of decoder answers (%)": 20.7
+   },
+   {
+    "Variant": "V4",
+    "Span answers (%)": 78.8,
+    "ANLS of span answers (%)": 61.6,
+    "ANLS of decoder answers (%)": 18.2
+   },
+   {
+    "Variant": "V5-noL",
+    "Span answers (%)": 76.3,
+    "ANLS of span answers (%)": 63.2,
+    "ANLS of decoder answers (%)": 23.7
+   },
+   {
+    "Variant": "V5",
+    "Span answers (%)": 75.1,
+    "ANLS of span answers (%)": 62.8,
+    "ANLS of decoder answers (%)": 24.5
+   }
+  ],
+  "e5_transitions": [
+   {
+    "": "V4 correct",
+    "V5 correct": 2747,
+    "V5 wrong": 248
+   },
+   {
+    "": "V4 wrong",
+    "V5 correct": 298,
+    "V5 wrong": 2056
+   }
+  ]
+ },
+ "summary": "Run 'kaggle_full_hybrid_hf': preset kaggle_full, answer head hybrid, seeds [42, 43, 44], 17/17 jobs finished, configuration fcddb75e2b. Training data: 37463 DocVQA questions, 3 epochs max, patience 2, 384 px, effective batch 32.\n\nE3 (DocVQA test, 5349 questions, seed 42): V1 7.76 [7.13, 8.41]; V2 53.56 [52.29, 54.82]; V3 53.29 [52.03, 54.57]; V4 52.42 [51.16, 53.71]; V5-noL 53.80 [52.54, 55.06]; V5 53.23 [51.96, 54.52]. Highest: V5-noL.\n\n  V5 - V4 (proposed fusion vs concatenation, identical inputs (headline); seeds: 42 only): +0.80 [+0.02, +1.58] pts, p = 0.045, Holm p = 0.225.\n\n  V5 - V4 (proposed fusion vs concatenation, identical inputs (headline); seeds: 3): +1.20 [+0.71, +1.69] pts, p = 0.0002, Holm p = 0.0022.\n\n  V5 - V2 (proposed vs strongest single modality; seeds: 42 only): -0.33 [-1.13, +0.47] pts, p = 0.4006, Holm p = 1.0.\n\n  V5 - V2 (proposed vs strongest single modality; seeds: 3): -0.22 [-0.71, +0.28] pts, p = 0.3862, Holm p = 1.0.\n\n  V5 - V5-noL (effect of layout in the query (layout guidance); seeds: 42 only): -0.57 [-1.32, +0.20] pts, p = 0.1446, Holm p = 0.5783.\n\n  V5 - V5-noL (effect of layout in the query (layout guidance); seeds: 3): -0.52 [-0.96, -0.07] pts, p = 0.0252, Holm p = 0.1764.\n\n  V5-noL - V4 (cross-attention vs concatenation, without layout in the fusion; seeds: 42 only): +1.38 [+0.56, +2.17] pts, p = 0.0014, Holm p = 0.0112.\n\n  V5-noL - V4 (cross-attention vs concatenation, without layout in the fusion; seeds: 3): +1.72 [+1.22, +2.22] pts, p = 0.0002, Holm p = 0.0022.\n\n  V4 - V3 (adding layout to concatenation; seeds: 42 only): -0.87 [-1.69, -0.06] pts, p = 0.0344, Holm p = 0.2064.\n\n  V3 - V2 (adding the image by concatenation; seeds: 42 only): -0.26 [-1.02, +0.48] pts, p = 0.4938, Holm p = 1.0.\n\n  V3 - V1 (adding OCR to the image; seeds: 42 only): +45.53 [+44.21, +46.87] pts, p = 0.0002, Holm p = 0.0022.\n\nV5 > V4 in 3 of 3 seeds.\n\nRQ2 within DocVQA, V5 - V4 by question type: unknown (n=5349) +1.20 [+0.71, +1.69], Holm p 0.0002.\n\nRQ2 within DocVQA, by text density: Q1 (sparsest) +1.28 [+0.23, +2.32]; Q2 +1.24 [+0.22, +2.24]; Q3 +0.66 [-0.29, +1.61]; Q4 (densest) +1.64 [+0.66, +2.62].\n\nE4 DocVQA (ANLS, n=5349, seeds 3): V4 51.77, V5 52.97, gap +1.20 [+0.71, +1.69]; V5 higher, significant after Holm correction.\n\nE4 DocVQA (Tesseract OCR) (ANLS, n=300, seeds 3): V4 29.35, V5 32.15, gap +2.80 [+0.96, +4.68]; V5 higher, significant after Holm correction.\n\nE4 InfographicVQA (ANLS, n=1000, seeds 3): V4 9.71, V5 10.56, gap +0.85 [+0.01, +1.70]; not statistically significant after Holm correction.\n\nE4 ChartQA (RA, n=2500, seeds 3): V4 12.28, V5 11.84, gap -0.44 [-1.08, +0.19]; not statistically significant after Holm correction.\n\nE4 DUDE (ANLS, n=100, seeds 3): V4 14.45, V5 17.51, gap +3.05 [-0.30, +6.66]; not statistically significant after Holm correction.\n\nOCR-shift control (same DocVQA questions, Microsoft -> Tesseract): V1 +0.19, V2 -15.98, V3 -17.19, V4 -16.24, V5-noL -16.16, V5 -16.60 pts.\n\nE2 in-domain: ChartQA V2: 18.60 [17.08, 20.16]; ChartQA V4: 18.44 [16.96, 19.96]; ChartQA V5: 23.36 [21.72, 25.08].\n\nE2 gaps: ChartQA V5 - V4 (RA) +4.92 [+3.60, +6.24], p 0.0002; ChartQA V5 - V4 (ANLS) +4.23 [+3.04, +5.40], p 0.0002; ChartQA V5 - V2 (RA) +4.76 [+3.28, +6.24], p 0.0002; ChartQA V5 - V2 (ANLS) +5.02 [+3.65, +6.37], p 0.0002; ChartQA V4 - V2 (RA) -0.16 [-1.56, +1.24], p 0.8281; ChartQA V4 - V2 (ANLS) +0.78 [-0.51, +2.08], p 0.2402.\n\nE6: V1 233.91 M params, 37.9 ms (GPU, batch 1); V2 148.12 M params, 14.5 ms (GPU, batch 1); V3 233.92 M params, 27.3 ms (GPU, batch 1); V4 238.17 M params, 28.5 ms (GPU, batch 1); V5-noL 238.64 M params, 28.1 ms (GPU, batch 1); V5 241.72 M params, 28.9 ms (GPU, batch 1).\n\nInterpretation, limitations and comparison with the literature belong in the Discussion; this text states measured results only."
+}
